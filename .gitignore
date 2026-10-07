@@ -1,0 +1,16 @@
+## Build and Output Folders
+[Bb]in/
+[Oo]bj/
+nuget-profile/
+
+## IDE and Editor Folders
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+## OS Files
+.DS_Store
+Thumbs.db
+desktop.ini
