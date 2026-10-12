@@ -2,6 +2,7 @@
 [Bb]in/
 [Oo]bj/
 nuget-profile/
+.nuget-profile/
 
 ## IDE and Editor Folders
 .vs/

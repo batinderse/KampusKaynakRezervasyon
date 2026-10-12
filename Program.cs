@@ -41,6 +41,41 @@ try
     {
         switch (komut.Tur)
         {
+            case "kullanici_ekle":
+            {
+                var sonuc = YeniSonuc(komut.No, komut.Tur);
+                var hata = VarlikEkleIsleyici.KullaniciEkle(
+                    komut.Veri, veri, bakiyeler, guvenilirlikler);
+                if (hata is null)
+                {
+                    sonuc["durum"] = "TAMAM";
+                }
+                else
+                {
+                    Red(sonuc, hata);
+                }
+
+                sonuclar.Add(sonuc);
+                break;
+            }
+
+            case "kaynak_ekle":
+            {
+                var sonuc = YeniSonuc(komut.No, komut.Tur);
+                var hata = VarlikEkleIsleyici.KaynakEkle(komut.Veri, veri);
+                if (hata is null)
+                {
+                    sonuc["durum"] = "TAMAM";
+                }
+                else
+                {
+                    Red(sonuc, hata);
+                }
+
+                sonuclar.Add(sonuc);
+                break;
+            }
+
             case "rezervasyon":
             {
                 var sonuc = YeniSonuc(komut.No, komut.Tur);
