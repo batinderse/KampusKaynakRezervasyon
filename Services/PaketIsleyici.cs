@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using KampusKaynakRezervasyon.Models;
 
@@ -77,8 +78,8 @@ public static class PaketIsleyici
         var ucretler = kalemler.Select(kalem =>
         {
             var kaynak = MetinAl(kalem, "kaynak")!;
-            var baslangic = DateTime.Parse(MetinAl(kalem, "baslangic")!);
-            var bitis = DateTime.Parse(MetinAl(kalem, "bitis")!);
+            var baslangic = DateTime.Parse(MetinAl(kalem, "baslangic")!, CultureInfo.InvariantCulture);
+            var bitis = DateTime.Parse(MetinAl(kalem, "bitis")!, CultureInfo.InvariantCulture);
             return UcretHesaplayici.Hesapla(veri, rezervasyonlar, kaynak, baslangic, bitis);
         }).ToList();
 
@@ -100,8 +101,8 @@ public static class PaketIsleyici
                 $"r{sonrakiRezervasyonNo + i}",
                 kullaniciId!,
                 MetinAl(kalem, "kaynak")!,
-                DateTime.Parse(MetinAl(kalem, "baslangic")!),
-                DateTime.Parse(MetinAl(kalem, "bitis")!),
+                DateTime.Parse(MetinAl(kalem, "baslangic")!, CultureInfo.InvariantCulture),
+                DateTime.Parse(MetinAl(kalem, "bitis")!, CultureInfo.InvariantCulture),
                 "ONAYLI",
                 ucretler[i],
                 paketId));
@@ -154,10 +155,10 @@ public static class PaketIsleyici
             return false;
         }
 
-        var baslangic1 = DateTime.Parse(MetinAl(kalem1, "baslangic")!);
-        var bitis1 = DateTime.Parse(MetinAl(kalem1, "bitis")!);
-        var baslangic2 = DateTime.Parse(MetinAl(kalem2, "baslangic")!);
-        var bitis2 = DateTime.Parse(MetinAl(kalem2, "bitis")!);
+        var baslangic1 = DateTime.Parse(MetinAl(kalem1, "baslangic")!, CultureInfo.InvariantCulture);
+        var bitis1 = DateTime.Parse(MetinAl(kalem1, "bitis")!, CultureInfo.InvariantCulture);
+        var baslangic2 = DateTime.Parse(MetinAl(kalem2, "baslangic")!, CultureInfo.InvariantCulture);
+        var bitis2 = DateTime.Parse(MetinAl(kalem2, "bitis")!, CultureInfo.InvariantCulture);
 
         if (baslangic1 < bitis2 && bitis1 > baslangic2)
         {

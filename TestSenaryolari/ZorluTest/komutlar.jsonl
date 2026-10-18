@@ -1,0 +1,52 @@
+{"komut":"kullanici_ekle","id":"u1","ad":"Ahmet Tekrar","rol":"ARASTIRMACI","sertifikalar":[],"bakiye":100,"guvenilirlik":80}
+{"komut":"kullanici_ekle","id":"u5","ad":"Hasan Kaya","rol":"REKTOR","sertifikalar":[],"bakiye":100,"guvenilirlik":80}
+{"komut":"kullanici_ekle","id":"u5","ad":"Hasan Kaya","rol":"OGRENCI","sertifikalar":[],"bakiye":150,"guvenilirlik":80}
+{"komut":"kullanici_ekle","id":"u5","ad":"Hasan Kaya","rol":"OGRENCI","sertifikalar":[],"bakiye":100,"guvenilirlik":105}
+{"komut":"kullanici_ekle","id":"u5","ad":"Hasan Kaya","rol":"OGRENCI","sertifikalar":["LAB_GUVENLIK"],"bakiye":100,"guvenilirlik":70}
+{"komut":"kaynak_ekle","id":"YAZ-1","ad":"Yazici Tekrar","tur":"YAZICI","izinli_roller":["OGRENCI"]}
+{"komut":"kaynak_ekle","id":"DRN-1","ad":"Dron","tur":"DRONE","izinli_roller":["OGRENCI"]}
+{"komut":"kaynak_ekle","id":"ODA-2","ad":"Toplanti Odasi 2","tur":"ODA","izinli_roller":["OGRENCI","MEMUR"]}
+{"komut":"kaynak_ekle","id":"ODA-2","ad":"Toplanti Odasi 2","tur":"ODA","izinli_roller":["OGRENCI","ARASTIRMACI","TEKNISYEN"]}
+{"komut":"rezervasyon","kullanici":"u1","kaynak":"ODA-1","baslangic":"2027-04-05T09:10","bitis":"2027-04-05T10:00"}
+{"komut":"rezervasyon","kullanici":"u1","kaynak":"ODA-1","baslangic":"2027-04-05T10:00","bitis":"2027-04-05T09:00"}
+{"komut":"rezervasyon","kullanici":"u1","kaynak":"ODA-1","baslangic":"2027-04-05T07:00","bitis":"2027-04-05T08:00"}
+{"komut":"rezervasyon","kullanici":"u1","kaynak":"ODA-1","baslangic":"2027-04-05T07:45","bitis":"2027-04-05T09:00"}
+{"komut":"rezervasyon","kullanici":"u1","kaynak":"ODA-1","baslangic":"2027-04-05T21:00","bitis":"2027-04-05T22:15"}
+{"komut":"rezervasyon","kullanici":"u1","kaynak":"ODA-1","baslangic":"2027-04-05T21:00","bitis":"2027-04-06T01:00"}
+{"komut":"rezervasyon","kullanici":"u1","kaynak":"ODA-1","baslangic":"2027-04-05T09:00","bitis":"2027-04-05T09:15"}
+{"komut":"rezervasyon","kullanici":"u2","kaynak":"ODA-1","baslangic":"2027-04-05T09:00","bitis":"2027-04-05T13:00"}
+{"komut":"rezervasyon","kullanici":"u3","kaynak":"ODA-1","baslangic":"2027-04-07T10:00","bitis":"2027-04-07T11:00"}
+{"komut":"rezervasyon","kullanici":"u2","kaynak":"CIH-1","baslangic":"2027-04-05T09:00","bitis":"2027-04-05T10:00"}
+{"komut":"rezervasyon","kullanici":"u3","kaynak":"LAB-1","baslangic":"2027-04-05T09:00","bitis":"2027-04-05T10:00"}
+{"komut":"rezervasyon","kullanici":"u1","kaynak":"YAZ-1","baslangic":"2027-04-05T11:30","bitis":"2027-04-05T12:30"}
+{"komut":"rezervasyon","kullanici":"u1","kaynak":"YAZ-1","baslangic":"2027-04-05T13:00","bitis":"2027-04-05T14:00"}
+{"komut":"rezervasyon","kullanici":"u1","kaynak":"CIH-1","baslangic":"2027-04-05T10:00","bitis":"2027-04-05T12:00"}
+{"komut":"rezervasyon","kullanici":"u2","kaynak":"YAZ-2","baslangic":"2027-04-05T10:00","bitis":"2027-04-05T12:00"}
+{"komut":"rezervasyon","kullanici":"u5","kaynak":"YAZ-1","baslangic":"2027-04-05T14:15","bitis":"2027-04-05T15:00"}
+{"komut":"rezervasyon","kullanici":"u2","kaynak":"YAZ-2","baslangic":"2027-04-05T12:30","bitis":"2027-04-05T13:30"}
+{"komut":"rezervasyon","kullanici":"u2","kaynak":"YAZ-2","baslangic":"2027-04-05T14:00","bitis":"2027-04-05T17:00"}
+{"komut":"fiyat","kullanici":"u1","kaynak":"CIH-1","baslangic":"2027-04-05T14:00","bitis":"2027-04-05T16:00"}
+{"komut":"paket","kullanici":"u3","kalemler":[{"kaynak":"ODA-1","baslangic":"2027-04-05T14:00","bitis":"2027-04-05T15:00"},{"kaynak":"ODA-2","baslangic":"2027-04-05T14:00","bitis":"2027-04-05T15:00"}]}
+{"komut":"paket","kullanici":"u1","kalemler":[{"kaynak":"ODA-1","baslangic":"2027-04-05T14:00","bitis":"2027-04-05T15:00"}]}
+{"komut":"paket","kullanici":"u1","kalemler":[{"kaynak":"ODA-1","baslangic":"2027-04-05T14:00","bitis":"2027-04-05T15:00"},{"kaynak":"YAZ-1","baslangic":"2027-04-05T12:00","bitis":"2027-04-05T13:00"}]}
+{"komut":"paket","kullanici":"u1","kalemler":[{"kaynak":"ODA-1","baslangic":"2027-04-05T14:00","bitis":"2027-04-05T15:00"},{"kaynak":"ODA-1","baslangic":"2027-04-05T15:30","bitis":"2027-04-05T16:30"}]}
+{"komut":"paket","kullanici":"u2","kalemler":[{"kaynak":"LAB-1","baslangic":"2027-04-05T14:00","bitis":"2027-04-05T17:00"},{"kaynak":"ODA-1","baslangic":"2027-04-05T14:00","bitis":"2027-04-05T17:00"}]}
+{"komut":"paket","kullanici":"u4","kalemler":[{"kaynak":"ODA-1","baslangic":"2027-04-05T14:00","bitis":"2027-04-05T16:00"},{"kaynak":"CIH-1","baslangic":"2027-04-05T14:00","bitis":"2027-04-05T16:00"}]}
+{"komut":"bekleme","kullanici":"u1","kaynak":"ODA-2","baslangic":"2027-04-05T10:00","bitis":"2027-04-05T11:00"}
+{"komut":"bekleme","kullanici":"u2","kaynak":"CIH-1","baslangic":"2027-04-05T10:00","bitis":"2027-04-05T11:00"}
+{"komut":"bekleme","kullanici":"u4","kaynak":"CIH-1","baslangic":"2027-04-05T10:45","bitis":"2027-04-05T12:00"}
+{"komut":"bekleme","kullanici":"u1","kaynak":"CIH-1","baslangic":"2027-04-05T10:45","bitis":"2027-04-05T12:00"}
+{"komut":"giris","rezervasyon":"r2"}
+{"komut":"sorgu","tur":"kaynak","id":"YAZ-1","gun":"2027-04-05"}
+{"komut":"saat","zaman":"2027-04-05T09:55"}
+{"komut":"giris","rezervasyon":"r2"}
+{"komut":"saat","zaman":"2027-04-05T10:20"}
+{"komut":"giris","rezervasyon":"r3"}
+{"komut":"cikis","rezervasyon":"r2"}
+{"komut":"iptal","rezervasyon":"r4"}
+{"komut":"rezervasyon","kullanici":"u1","kaynak":"CIH-1","baslangic":"2027-04-14T10:00","bitis":"2027-04-14T12:00"}
+{"komut":"saat","zaman":"2027-04-12T08:00"}
+{"komut":"rezervasyon","kullanici":"u1","kaynak":"ODA-1","baslangic":"2027-04-12T10:00","bitis":"2027-04-12T11:00"}
+{"komut":"iptal","rezervasyon":"r8"}
+{"komut":"sorgu","tur":"kullanici","id":"u2"}
+{"komut":"sorgu","tur":"kaynak","id":"CIH-1","gun":"2027-04-05"}

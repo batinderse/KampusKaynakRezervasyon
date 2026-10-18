@@ -71,7 +71,6 @@ public static class SaatIsleyici
             {
                 rezervasyon.Durum = "TAMAMLANDI";
                 guvenilirlikler[rezervasyon.KullaniciId] = Math.Min(100, guvenilirlikler[rezervasyon.KullaniciId] + 2);
-                bosalanKaynaklar.Add(rezervasyon.KaynakId);
                 olaylar.Add(new ZamanOlayi(
                     olayZamani,
                     "TAMAMLANDI",
