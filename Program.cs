@@ -1,6 +1,6 @@
 using System.Text.Json;
-using KampusKaynakRezervasyon.Models;
-using KampusKaynakRezervasyon.Services;
+using KampusKaynakRezervasyon.Core.Models;
+using KampusKaynakRezervasyon.Core.Services;
 
 var baslangicYolu = args.Length > 0
     ? Path.GetFullPath(args[0])

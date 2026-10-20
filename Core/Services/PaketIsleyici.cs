@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
-using KampusKaynakRezervasyon.Models;
+using KampusKaynakRezervasyon.Core.Models;
 
-namespace KampusKaynakRezervasyon.Services;
+namespace KampusKaynakRezervasyon.Core.Services;
 
 public static class PaketIsleyici
 {

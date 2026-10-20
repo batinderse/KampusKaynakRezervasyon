@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace KampusKaynakRezervasyon.Models;
+namespace KampusKaynakRezervasyon.Core.Models;
 
 public sealed class BaslangicVerisi
 {

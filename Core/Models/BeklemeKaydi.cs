@@ -1,4 +1,4 @@
-namespace KampusKaynakRezervasyon.Models;
+namespace KampusKaynakRezervasyon.Core.Models;
 
 public sealed record BeklemeKaydi(
     string Id,

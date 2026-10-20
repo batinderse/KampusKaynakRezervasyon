@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
-using KampusKaynakRezervasyon.Models;
+using KampusKaynakRezervasyon.Core.Models;
 
-namespace KampusKaynakRezervasyon.Services;
+namespace KampusKaynakRezervasyon.Core.Services;
 
 public static class TalepDogrulayici
 {
@@ -32,8 +32,11 @@ public static class TalepDogrulayici
         // veya bitiş başlangıçtan sonra değil.
         if (!TarihAl(komut, "baslangic", out var baslangic) ||
             !TarihAl(komut, "bitis", out var bitis) ||
-            baslangic.Minute % 15 != 0 || bitis.Minute % 15 != 0 ||
-            baslangic.Second != 0 || bitis.Second != 0 || bitis <= baslangic)
+            baslangic.Minute % 15 != 0 ||
+            bitis.Minute % 15 != 0 ||
+            baslangic.Second != 0 ||
+            bitis.Second != 0 ||
+            bitis <= baslangic)
         {
             return "ZAMAN_ADIMI_HATASI";
         }

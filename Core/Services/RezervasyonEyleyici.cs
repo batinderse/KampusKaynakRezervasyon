@@ -1,6 +1,6 @@
-using KampusKaynakRezervasyon.Models;
+using KampusKaynakRezervasyon.Core.Models;
 
-namespace KampusKaynakRezervasyon.Services;
+namespace KampusKaynakRezervasyon.Core.Services;
 
 public static class RezervasyonEyleyici
 {

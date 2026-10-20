@@ -1,7 +1,7 @@
 using System.Text.Json;
-using KampusKaynakRezervasyon.Models;
+using KampusKaynakRezervasyon.Core.Models;
 
-namespace KampusKaynakRezervasyon.Services;
+namespace KampusKaynakRezervasyon.Core.Services;
 
 public static class KomutDosyasiOkuyucu
 {
