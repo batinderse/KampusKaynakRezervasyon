@@ -6,24 +6,167 @@
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         mc:Ignorable="d"
         Title="Kampüs Kaynak Rezervasyon Sistemi"
-        Height="720" Width="1100"
-        MinHeight="600" MinWidth="900"
+        Height="780" Width="1240"
+        MinHeight="650" MinWidth="950"
         WindowStartupLocation="CenterScreen"
         TextElement.Foreground="{DynamicResource MaterialDesignBody}"
         Background="{DynamicResource MaterialDesignPaper}"
         TextElement.FontWeight="Regular"
-        TextElement.FontSize="14"
+        TextElement.FontSize="13"
         FontFamily="{materialDesign:MaterialDesignFont}">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <materialDesign:BundledTheme BaseTheme="Light" PrimaryColor="DeepPurple" SecondaryColor="Amber" />
+                <materialDesign:BundledTheme BaseTheme="Light" PrimaryColor="Indigo" SecondaryColor="Amber" />
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign3.Defaults.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Window.Resources>
 
     <Grid>
-        <!-- Masaüstü arayüzü için temel taşıyıcı mimari -->
+        <Grid.RowDefinitions>
+            <!-- Üst Başlık ve Dosya Seçim Çubuğu -->
+            <RowDefinition Height="Auto" />
+            <!-- Durum / Bildirim Alanı -->
+            <RowDefinition Height="Auto" />
+            <!-- Ana İçerik Taşıyıcı -->
+            <RowDefinition Height="*" />
+            <!-- Alt Durum Çubuğu -->
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 1. Üst Bar: Başlangıç Dosyası Seçimi ve Sistem Özeti -->
+        <materialDesign:Card Grid.Row="0" Margin="12,12,12,6" Padding="14,10" materialDesign:ElevationAssist.Elevation="Dp2" UniformCornerRadius="8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Başlık ve Logo -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,24,0">
+                    <materialDesign:PackIcon Kind="Domain" Width="30" Height="30" Foreground="{DynamicResource PrimaryHueMidBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <StackPanel>
+                        <TextBlock Text="Kampüs Kaynak Rezervasyon" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource PrimaryHueMidBrush}" />
+                        <TextBlock Text="Masaüstü Yönetim Paneli" FontSize="11" Foreground="{DynamicResource MaterialDesignBodyLight}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Başlangıç Dosyası Bilgisi & Özet Göstergeler -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#F0F4F8" CornerRadius="6" Padding="10,6" Margin="0,0,12,0" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="FileDocumentOutline" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#37474F"/>
+                            <TextBlock Text="Aktif Dosya: " FontWeight="SemiBold" VerticalAlignment="Center" Foreground="#37474F"/>
+                            <TextBlock x:Name="TxtAktifDosyaAdi" Text="Seçilmedi" FontWeight="Bold" VerticalAlignment="Center" Foreground="#1565C0" TextTrimming="CharacterEllipsis" MaxWidth="220" ToolTip="Dosya tam yolu"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Hızlı İstatistik Rozetleri -->
+                    <StackPanel x:Name="PnlOzetRozetler" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+                        <!-- Simüle Saat Rozeti -->
+                        <Border Background="#E8EAF6" CornerRadius="6" Padding="8,4" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="ClockOutline" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,4,0" Foreground="#283593"/>
+                                <TextBlock x:Name="TxtOzetSaat" Text="-" FontWeight="SemiBold" FontSize="12" Foreground="#283593" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Kaynak Sayısı -->
+                        <Border Background="#E0F2F1" CornerRadius="6" Padding="8,4" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="ServerNetwork" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,4,0" Foreground="#00695C"/>
+                                <TextBlock x:Name="TxtOzetKaynakSayisi" Text="0 Kaynak" FontWeight="SemiBold" FontSize="12" Foreground="#00695C" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Kullanıcı Sayısı -->
+                        <Border Background="#EDE7F6" CornerRadius="6" Padding="8,4" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="AccountMultipleOutline" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,4,0" Foreground="#4527A0"/>
+                                <TextBlock x:Name="TxtOzetKullaniciSayisi" Text="0 Kullanıcı" FontWeight="SemiBold" FontSize="12" Foreground="#4527A0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Eylem Butonları: Dosya Seç & Sıfırla -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnDosyaSec" Click="BtnDosyaSec_Click" Style="{StaticResource MaterialDesignRaisedButton}" Margin="0,0,8,0" Height="36" Padding="12,0">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="FolderOpenOutline" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="Başlangıç Dosyası Seç..." VerticalAlignment="Center" FontWeight="Medium"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="BtnYenidenYukle" Click="BtnYenidenYukle_Click" Style="{StaticResource MaterialDesignOutlinedButton}" Height="36" Padding="10,0" ToolTip="Mevcut dosyayı baştan yükleyerek tüm durumu sıfırlar">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Refresh" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                            <TextBlock Text="Sıfırla" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </materialDesign:Card>
+
+        <!-- 2. Durum / Bilgilendirme / Hata Bandı -->
+        <Border x:Name="BrdDurumMesaji" Grid.Row="1" Margin="12,0,12,6" Padding="12,8" CornerRadius="6" Visibility="Collapsed">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <materialDesign:PackIcon x:Name="IcnDurum" Kind="CheckCircleOutline" Width="20" Height="20" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBlock x:Name="TxtDurumMesaji" Grid.Column="1" VerticalAlignment="Center" FontWeight="Medium" TextWrapping="Wrap"/>
+                <Button Grid.Column="2" Style="{StaticResource MaterialDesignToolForegroundButton}" Width="24" Height="24" Padding="0" Click="BtnKapatDurumMesaji_Click">
+                    <materialDesign:PackIcon Kind="Close" Width="16" Height="16"/>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- 3. Ana İçerik Bölgesi (Arayüz Sekmeleri ve Modüller) -->
+        <Grid Grid.Row="2" Margin="12,6,12,6">
+            <!-- Yükleme yapılmadığında gösterilecek karşılama paneli -->
+            <Border x:Name="PnlKarsilama" Background="#FBFBFB" BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="8" Padding="32" Visibility="Visible">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="540">
+                    <materialDesign:PackIcon Kind="FileCogOutline" Width="72" Height="72" HorizontalAlignment="Center" Foreground="{DynamicResource PrimaryHueMidBrush}" Margin="0,0,0,16"/>
+                    <TextBlock Text="Başlangıç Dosyası Yüklenmesi Bekleniyor" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,8" Foreground="{DynamicResource MaterialDesignBody}"/>
+                    <TextBlock Text="Sistemin kural ve kaynaklarını çalıştırmak için lütfen bir başlangıç JSON dosyası seçin. Yeni bir dosya seçtiğinizde tüm durum bu dosyaya göre sıfırlanıp yeniden kurulacaktır."
+                               TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource MaterialDesignBodyLight}" FontSize="13" Margin="0,0,0,20"/>
+                    <Button Click="BtnDosyaSec_Click" Style="{StaticResource MaterialDesignRaisedButton}" HorizontalAlignment="Center" Padding="20,10">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="FolderOpen" Width="20" Height="20" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="JSON Başlangıç Dosyası Seç" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <!-- Dosya Yüklendiğinde Aktif Olacak Ana Çalışma Alanı -->
+            <Grid x:Name="PnlAnaCalismaAlani" Visibility="Collapsed">
+                <!-- Gelecek adımlarda Takvim, Kullanıcı Paneli, Talep Formu, Eylemler, Simüle Saat ve Günlük buraya eklenecek -->
+                <materialDesign:Card Padding="16" UniformCornerRadius="8" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="✅ Başlangıç Dosyası Başarıyla Yüklendi" FontWeight="Bold" FontSize="15" Foreground="#2E7D32" Margin="0,0,0,8"/>
+                        <TextBlock x:Name="TxtDetayliDosyaBilgisi" Text="Detaylar yükleniyor..." TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource MaterialDesignBody}"/>
+                    </StackPanel>
+                </materialDesign:Card>
+            </Grid>
+        </Grid>
+
+        <!-- 4. Alt Durum Çubuğu -->
+        <StatusBar Grid.Row="3" Background="#F5F5F5" Padding="12,4">
+            <StatusBarItem>
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="InformationOutline" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,4,0" Foreground="{DynamicResource MaterialDesignBodyLight}"/>
+                    <TextBlock x:Name="TxtAltDurum" Text="Hazır" FontSize="11" Foreground="{DynamicResource MaterialDesignBodyLight}" VerticalAlignment="Center"/>
+                </StackPanel>
+            </StatusBarItem>
+            <StatusBarItem HorizontalAlignment="Right">
+                <TextBlock x:Name="TxtSimuleSaatAlt" Text="Simüle Saat: -" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryHueMidBrush}"/>
+            </StatusBarItem>
+        </StatusBar>
     </Grid>
 </Window>
