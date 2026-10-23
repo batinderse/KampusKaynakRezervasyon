@@ -1,0 +1,468 @@
+<UserControl x:Class="KampusKaynakRezervasyon.Desktop.Controls.KaynakTakvimiControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             mc:Ignorable="d" 
+             d:DesignHeight="700" d:DesignWidth="1200"
+             Background="{DynamicResource MaterialDesignPaper}">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <materialDesign:BundledTheme BaseTheme="Light" PrimaryColor="Indigo" SecondaryColor="Amber" />
+                <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign3.Defaults.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <!-- 0. Üst Araç Çubuğu: Tarih Gezinimi, Simüle Saat Kontrolü, Filtreler -->
+            <RowDefinition Height="Auto" />
+            <!-- 1. Renk Açıklaması (Legend) ve Hızlı İpuçları -->
+            <RowDefinition Height="Auto" />
+            <!-- 2. Ana Takvim Alanı ve Detay Paneli (Bölünmüş Görünüm) -->
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 0. Üst Araç Çubuğu -->
+        <materialDesign:Card Grid.Row="0" Margin="10,6,10,6" Padding="10,8" UniformCornerRadius="8" materialDesign:ElevationAssist.Elevation="Dp1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <!-- Gün Değiştirme ve Tarih Seçici -->
+                    <ColumnDefinition Width="Auto" />
+                    <!-- Ayırıcı Çizgi -->
+                    <ColumnDefinition Width="Auto" />
+                    <!-- Simüle Saat & Zaman İlerletme -->
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <!-- Kaynak Filtreleme ve Arama -->
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Tarih Gezinimi -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnOncekiGun" Click="BtnOncekiGun_Click" Style="{DynamicResource MaterialDesignOutlinedButton}" Height="34" Width="36" Padding="0" ToolTip="Önceki Gün">
+                        <materialDesign:PackIcon Kind="ChevronLeft" Width="20" Height="20"/>
+                    </Button>
+
+                    <DatePicker x:Name="DpTarihSecici" SelectedDateChanged="DpTarihSecici_SelectedDateChanged" Width="135" Margin="8,0" VerticalAlignment="Center"
+                                materialDesign:HintAssist.Hint="Tarih Seç" Style="{DynamicResource MaterialDesignFloatingHintDatePicker}"/>
+
+                    <Button x:Name="BtnSonrakiGun" Click="BtnSonrakiGun_Click" Style="{DynamicResource MaterialDesignOutlinedButton}" Height="34" Width="36" Padding="0" ToolTip="Sonraki Gün">
+                        <materialDesign:PackIcon Kind="ChevronRight" Width="20" Height="20"/>
+                    </Button>
+
+                    <Button x:Name="BtnSimuleGuneGit" Click="BtnSimuleGuneGit_Click" Style="{DynamicResource MaterialDesignRaisedButton}" Margin="10,0,0,0" Height="34" Padding="10,0"
+                            ToolTip="Simüle saatin bulunduğu güne geri dön">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="CalendarClock" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="Simüle Güne Git" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <TextBlock x:Name="TxtSecilenGunBaslik" Text="8 Mart 2027, Pazartesi" FontWeight="Bold" FontSize="14" Foreground="#1565C0" VerticalAlignment="Center" Margin="14,0,0,0"/>
+                </StackPanel>
+
+                <Separator Grid.Column="1" Style="{DynamicResource MaterialDesignLightSeparator}" Margin="14,2" />
+
+                <!-- Simüle Saat Bilgisi ve Hızlı İlerletme -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#FFF3E0" BorderBrush="#FFE082" BorderThickness="1" CornerRadius="6" Padding="8,4" Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="ClockFast" Width="16" Height="16" Foreground="#E65100" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                            <TextBlock Text="Simüle Saat: " FontWeight="SemiBold" FontSize="11" Foreground="#B71C1C" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtSimuleSaatGosterge" Text="2027-03-08 08:00" FontWeight="Bold" FontSize="12" Foreground="#B71C1C" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Hızlı Zaman İlerletme Butonları (Uğraştırmama ve İşlem Kolaylığı) -->
+                    <Button x:Name="BtnIlerle15Dk" Click="BtnIlerle15Dk_Click" Style="{DynamicResource MaterialDesignOutlinedButton}" Height="30" Padding="8,0" Margin="0,0,4,0" ToolTip="Simüle saati 15 dakika ileri al">
+                        <TextBlock Text="+15 dk" FontSize="11" FontWeight="SemiBold"/>
+                    </Button>
+                    <Button x:Name="BtnIlerle1Saat" Click="BtnIlerle1Saat_Click" Style="{DynamicResource MaterialDesignOutlinedButton}" Height="30" Padding="8,0" Margin="0,0,4,0" ToolTip="Simüle saati 1 saat ileri al">
+                        <TextBlock Text="+1 saat" FontSize="11" FontWeight="SemiBold"/>
+                    </Button>
+                </StackPanel>
+
+                <!-- Sağ: Kaynak Türü Filtresi & Hızlı Arama -->
+                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ComboBox x:Name="CmbKaynakTuruFiltre" SelectionChanged="CmbKaynakTuruFiltre_SelectionChanged" Width="130" Margin="0,0,10,0"
+                              materialDesign:HintAssist.Hint="Kaynak Türü" Style="{DynamicResource MaterialDesignFloatingHintComboBox}">
+                        <ComboBoxItem Content="Tümü" IsSelected="True"/>
+                        <ComboBoxItem Content="ODA"/>
+                        <ComboBoxItem Content="LAB"/>
+                        <ComboBoxItem Content="YAZICI"/>
+                        <ComboBoxItem Content="CIHAZ"/>
+                    </ComboBox>
+
+                    <TextBox x:Name="TxtKaynakAra" TextChanged="TxtKaynakAra_TextChanged" Width="140" materialDesign:HintAssist.Hint="Kaynak Ara..."
+                             Style="{DynamicResource MaterialDesignFloatingHintTextBox}">
+                    </TextBox>
+
+                    <Button x:Name="BtnYenile" Click="BtnYenile_Click" Style="{DynamicResource MaterialDesignToolForegroundButton}" Width="32" Height="32" Margin="6,0,0,0" ToolTip="Takvimi Yenile">
+                        <materialDesign:PackIcon Kind="Refresh" Width="18" Height="18"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </materialDesign:Card>
+
+        <!-- 1. Renk Açıklaması (Legend) -->
+        <Border Grid.Row="1" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,1" Padding="12,4" Margin="10,0,10,6">
+            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Durum Renkleri:" FontWeight="Bold" FontSize="11" Foreground="#475569" VerticalAlignment="Center" Margin="0,0,12,0"/>
+
+                <!-- ONAYLI -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <Border Background="#E3F2FD" BorderBrush="#1976D2" BorderThickness="1.5" CornerRadius="3" Width="16" Height="12" Margin="0,0,4,0"/>
+                    <TextBlock Text="ONAYLI" FontSize="11" FontWeight="SemiBold" Foreground="#1565C0" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- KULLANIMDA -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <Border Background="#E8F5E9" BorderBrush="#2E7D32" BorderThickness="1.5" CornerRadius="3" Width="16" Height="12" Margin="0,0,4,0"/>
+                    <TextBlock Text="KULLANIMDA" FontSize="11" FontWeight="SemiBold" Foreground="#2E7D32" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- TAMAMLANDI -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <Border Background="#ECEFF1" BorderBrush="#78909C" BorderThickness="1.5" CornerRadius="3" Width="16" Height="12" Margin="0,0,4,0"/>
+                    <TextBlock Text="TAMAMLANDI" FontSize="11" FontWeight="SemiBold" Foreground="#455A64" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- IPTAL -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <Border Background="#FFF3E0" BorderBrush="#E65100" BorderThickness="1.5" CornerRadius="3" Width="16" Height="12" Margin="0,0,4,0"/>
+                    <TextBlock Text="İPTAL" FontSize="11" FontWeight="SemiBold" Foreground="#E65100" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- GELMEDI -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <Border Background="#FFEBEE" BorderBrush="#C62828" BorderThickness="1.5" CornerRadius="3" Width="16" Height="12" Margin="0,0,4,0"/>
+                    <TextBlock Text="GELMEDİ" FontSize="11" FontWeight="SemiBold" Foreground="#C62828" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- BAKIM -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <Border Background="#FFF8E1" BorderBrush="#F57F17" BorderThickness="1.5" CornerRadius="3" Width="16" Height="12" Margin="0,0,4,0"/>
+                    <TextBlock Text="🔧 BAKIM" FontSize="11" FontWeight="SemiBold" Foreground="#E65100" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- HAZIRLIK -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <Border Background="#F3E5F5" BorderBrush="#8E24AA" BorderThickness="1.5" CornerRadius="3" Width="16" Height="12" Margin="0,0,4,0"/>
+                    <TextBlock Text="⏱ HAZIRLIK SÜRESİ" FontSize="11" FontWeight="SemiBold" Foreground="#7B1FA2" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- SİMÜLE SAAT ÇİZGİSİ -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <Line X1="0" Y1="0" X2="14" Y2="0" Stroke="#D32F2F" StrokeThickness="2.5" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <TextBlock Text="Simüle Saat Konumu" FontSize="11" FontWeight="SemiBold" Foreground="#D32F2F" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- ÇAKIŞMA / ALT SATIR AÇIKLAMASI -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                    <materialDesign:PackIcon Kind="FormatLineSpacing" Width="15" Height="15" Foreground="#0288D1" VerticalAlignment="Center" Margin="0,0,3,0"/>
+                    <TextBlock Text="Çakışan rezervasyonlar otomatik alt satırda yer alır" FontSize="10.5" FontStyle="Italic" Foreground="#0288D1" VerticalAlignment="Center"/>
+                </StackPanel>
+            </WrapPanel>
+        </Border>
+
+        <!-- 2. Ana Takvim Alanı ve Detay Kartı Bölünmüş Görünüm -->
+        <Grid Grid.Row="2" Margin="10,0,10,8">
+            <Grid.ColumnDefinitions>
+                <!-- Sol / Orta: Zaman Çizelgesi ve Kaynak Satırları -->
+                <ColumnDefinition Width="*" MinWidth="600" />
+                <!-- Ayırıcı Sütun Çizgisi -->
+                <ColumnDefinition Width="6" />
+                <!-- Sağ: Seçili Öğe Detayı ve Hızlı Eylem Paneli -->
+                <ColumnDefinition Width="340" MinWidth="280" MaxWidth="440" />
+            </Grid.ColumnDefinitions>
+
+            <!-- SOL / ORTA: TAKVİM GÖRÜNÜMÜ -->
+            <materialDesign:Card Grid.Column="0" Padding="0" UniformCornerRadius="8" materialDesign:ElevationAssist.Elevation="Dp1">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <!-- Saat Başlığı (08:00 - 22:00) -->
+                        <RowDefinition Height="38" />
+                        <!-- Kaynak Satırları Listesi -->
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- SAAT BAŞLIĞI (Header) -->
+                    <Border Grid.Row="0" Background="#EEF2F6" BorderBrush="#CFD8DC" BorderThickness="0,0,0,1.5">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <!-- Sol Sabit Başlık: Kaynak Adı / Türü -->
+                                <ColumnDefinition Width="220" />
+                                <!-- Sağ Saat Skalası (08:00 - 22:00) -->
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" BorderBrush="#CFD8DC" BorderThickness="0,0,1.5,0" Padding="12,0" Background="#E2E8F0">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <materialDesign:PackIcon Kind="Domain" Width="18" Height="18" Foreground="#334155" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock Text="KAYNAKLAR" FontWeight="Bold" FontSize="12" Foreground="#334155" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtFiltreliKaynakSayisi" Text="(4)" FontSize="11" Foreground="#64748B" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 08:00 - 22:00 Saat Skalası Başlık Canvas -->
+                            <Canvas x:Name="CnvSaatBasliklari" Grid.Column="1" ClipToBounds="True" SizeChanged="CnvSaatBasliklari_SizeChanged"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- KAYNAK SATIRLARI (Scrollable Rows) -->
+                    <ScrollViewer x:Name="ScrTakvim" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel x:Name="PnlKaynakSatirlari" Margin="0" />
+                    </ScrollViewer>
+                </Grid>
+            </materialDesign:Card>
+
+            <!-- GridSplitter: Kullanıcı isterse detay panelini genişletebilir -->
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" Cursor="SizeWE" />
+
+            <!-- SAĞ PANEL: DETAYLAR VE EYLEMLER (Kompaktlık ve İşlem Kolaylığı) -->
+            <materialDesign:Card Grid.Column="2" Padding="12" UniformCornerRadius="8" materialDesign:ElevationAssist.Elevation="Dp1" Background="#FFFFFF">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Panel Başlığı -->
+                    <Border Grid.Row="0" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="0,0,0,10" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <materialDesign:PackIcon Kind="InformationOutline" Width="20" Height="20" Foreground="{DynamicResource PrimaryHueMidBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="Ayrıntılar ve Eylemler" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource PrimaryHueMidBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <Button Grid.Column="1" x:Name="BtnSecimiTemizle" Click="BtnSecimiTemizle_Click" Style="{DynamicResource MaterialDesignToolForegroundButton}" Width="24" Height="24" Padding="0" ToolTip="Seçimi Kaldır">
+                                <materialDesign:PackIcon Kind="Close" Width="14" Height="14"/>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- Panel İçeriği (Rezervasyon / Bakım / Özet) -->
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+                            <!-- REZERVASYON DETAYI KARTI -->
+                            <StackPanel x:Name="PnlRezervasyonDetayi" Visibility="Collapsed">
+                                <!-- Durum Rozeti & Numara -->
+                                <Border x:Name="BrdDetayDurum" Background="#E3F2FD" BorderBrush="#1976D2" BorderThickness="1.5" CornerRadius="6" Padding="10,6" Margin="0,0,0,12">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <materialDesign:PackIcon x:Name="IcnDetayDurum" Kind="CalendarCheck" Width="20" Height="20" Foreground="#1565C0" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBlock x:Name="TxtDetayRezervasyonNo" Text="Rezervasyon: r1" FontWeight="Bold" FontSize="14" Foreground="#1565C0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Background="#FFFFFF" CornerRadius="4" Padding="6,2" BorderBrush="#1976D2" BorderThickness="1">
+                                            <TextBlock x:Name="TxtDetayDurumMetni" Text="ONAYLI" FontWeight="Bold" FontSize="11" Foreground="#1565C0"/>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Bilgi Satırları -->
+                                <StackPanel Margin="2,0,2,12">
+                                    <!-- Kaynak -->
+                                    <Border Background="#F8FAFC" CornerRadius="6" Padding="8,6" Margin="0,0,0,6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="30" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <materialDesign:PackIcon Kind="Server" Width="18" Height="18" Foreground="#475569" VerticalAlignment="Center"/>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="KAYNAK" FontSize="10" FontWeight="SemiBold" Foreground="#64748B"/>
+                                                <TextBlock x:Name="TxtDetayKaynak" Text="3B Yazıcı 2 (YAZ-2)" FontWeight="Bold" FontSize="12.5" Foreground="#1E293B"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- Kullanıcı -->
+                                    <Border Background="#F8FAFC" CornerRadius="6" Padding="8,6" Margin="0,0,0,6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="30" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <materialDesign:PackIcon Kind="Account" Width="18" Height="18" Foreground="#475569" VerticalAlignment="Center"/>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="KULLANICI" FontSize="10" FontWeight="SemiBold" Foreground="#64748B"/>
+                                                <TextBlock x:Name="TxtDetayKullanici" Text="Ayşe Kaya (u1 - OGRENCI)" FontWeight="Bold" FontSize="12.5" Foreground="#1E293B"/>
+                                                <TextBlock x:Name="TxtDetayKullaniciBakiye" Text="Bakiye: 84 TL • Güvenilirlik: 80%" FontSize="11" Foreground="#475569" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- Zaman Aralığı -->
+                                    <Border Background="#F8FAFC" CornerRadius="6" Padding="8,6" Margin="0,0,0,6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="30" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <materialDesign:PackIcon Kind="ClockTimeFourOutline" Width="18" Height="18" Foreground="#475569" VerticalAlignment="Center"/>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="ZAMAN ARALIĞI" FontSize="10" FontWeight="SemiBold" Foreground="#64748B"/>
+                                                <TextBlock x:Name="TxtDetayZaman" Text="10:00 - 12:00 (120 dakika)" FontWeight="Bold" FontSize="12.5" Foreground="#1E293B"/>
+                                                <TextBlock x:Name="TxtDetayTarih" Text="Tarih: 08.03.2027" FontSize="11" Foreground="#475569" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- Ücret ve Paket -->
+                                    <Border Background="#F8FAFC" CornerRadius="6" Padding="8,6" Margin="0,0,0,6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="30" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <materialDesign:PackIcon Kind="CurrencyTry" Width="18" Height="18" Foreground="#475569" VerticalAlignment="Center"/>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="ÜCRET VE PAKET" FontSize="10" FontWeight="SemiBold" Foreground="#64748B"/>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock x:Name="TxtDetayUcret" Text="36 TL" FontWeight="Bold" FontSize="13" Foreground="#2E7D32"/>
+                                                    <TextBlock Text=" • " Foreground="#94A3B8"/>
+                                                    <TextBlock x:Name="TxtDetayPaket" Text="Paket: p1" FontWeight="SemiBold" FontSize="12" Foreground="#475569"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- HIZLI EYLEM BUTONLARI (İşlem Kolaylığı - Ekranlar arası gidip gelmeden) -->
+                                <GroupBox Header="Hızlı Rezervasyon Eylemleri" Margin="0,4,0,10" Style="{DynamicResource MaterialDesignCardGroupBox}">
+                                    <StackPanel Margin="0,4,0,0">
+                                        <!-- Giriş Yap (ONAYLI ise) -->
+                                        <Button x:Name="BtnDetayGirisYap" Click="BtnDetayGirisYap_Click" Style="{DynamicResource MaterialDesignRaisedButton}"
+                                                Background="#2E7D32" BorderBrush="#2E7D32" Margin="0,0,0,6" Height="34" ToolTip="Kullanıcı kaynağı kullanmaya başladı">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="Login" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                <TextBlock Text="Giriş Yap (Kullanıma Başla)" FontWeight="SemiBold"/>
+                                            </StackPanel>
+                                        </Button>
+
+                                        <!-- Çıkış Yap (KULLANIMDA ise) -->
+                                        <Button x:Name="BtnDetayCikisYap" Click="BtnDetayCikisYap_Click" Style="{DynamicResource MaterialDesignRaisedButton}"
+                                                Background="#1565C0" BorderBrush="#1565C0" Margin="0,0,0,6" Height="34" ToolTip="Kullanıcı kullanımı tamamladı">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="Logout" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                <TextBlock Text="Çıkış Yap (Kullanımı Bitir)" FontWeight="SemiBold"/>
+                                            </StackPanel>
+                                        </Button>
+
+                                        <!-- İptal Et (ONAYLI ise) -->
+                                        <Button x:Name="BtnDetayIptalEt" Click="BtnDetayIptalEt_Click" Style="{DynamicResource MaterialDesignOutlinedButton}"
+                                                Foreground="#C62828" BorderBrush="#C62828" Height="34" ToolTip="Rezervasyonu iptal et ve ücreti iade et">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="Cancel" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                <TextBlock Text="Rezervasyonu İptal Et" FontWeight="SemiBold"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </GroupBox>
+                            </StackPanel>
+
+                            <!-- BAKIM PENCERESİ DETAYI KARTI -->
+                            <StackPanel x:Name="PnlBakimDetayi" Visibility="Collapsed">
+                                <Border Background="#FFF8E1" BorderBrush="#FFA000" BorderThickness="1.5" CornerRadius="6" Padding="10,8" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <materialDesign:PackIcon Kind="Wrench" Width="18" Height="18" Foreground="#E65100" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBlock Text="Sistem Bakım Penceresi" FontWeight="Bold" FontSize="13" Foreground="#E65100"/>
+                                        </StackPanel>
+                                        <TextBlock x:Name="TxtBakimDetayKaynak" Text="Kaynak: YAZ-2" FontWeight="SemiBold" FontSize="12" Foreground="#334155"/>
+                                        <TextBlock x:Name="TxtBakimDetayZaman" Text="Aralık: 08:00 - 10:00 (120 dk)" FontSize="12" Foreground="#334155" Margin="0,2,0,0"/>
+                                        <TextBlock Text="Bu saatler arasında kaynak bakımda olup rezervasyon kabul edilmez." TextWrapping="Wrap" FontSize="11" Foreground="#64748B" Margin="0,6,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- HAZIRLIK SÜRESİ DETAYI KARTI -->
+                            <StackPanel x:Name="PnlHazirlikDetayi" Visibility="Collapsed">
+                                <Border Background="#F3E5F5" BorderBrush="#8E24AA" BorderThickness="1.5" CornerRadius="6" Padding="10,8" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <materialDesign:PackIcon Kind="ClockTimeEightOutline" Width="18" Height="18" Foreground="#7B1FA2" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBlock Text="Zorunlu Hazırlık Süresi" FontWeight="Bold" FontSize="13" Foreground="#7B1FA2"/>
+                                        </StackPanel>
+                                        <TextBlock x:Name="TxtHazirlikDetayKaynak" Text="Kaynak: YAZ-2" FontWeight="SemiBold" FontSize="12" Foreground="#334155"/>
+                                        <TextBlock x:Name="TxtHazirlikDetayZaman" Text="Aralık: 12:00 - 12:20 (20 dk)" FontSize="12" Foreground="#334155" Margin="0,2,0,0"/>
+                                        <TextBlock x:Name="TxtHazirlikDetayBagli" Text="Önceki Rezervasyon: r1" FontSize="11.5" FontWeight="SemiBold" Foreground="#4A148C" Margin="0,4,0,0"/>
+                                        <TextBlock Text="Bu aralık kaynağın soğuma/temizleme süresi olup araya yeni rezervasyon alınamaz." TextWrapping="Wrap" FontSize="11" Foreground="#64748B" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- SEÇİM OLMADIĞINDA GÖSTERİLECEK GÜNLÜK ÖZET PANELİ (Kompaktlık) -->
+                            <StackPanel x:Name="PnlGunlukOzet" Visibility="Visible">
+                                <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="Seçilen Gün Özeti" FontWeight="Bold" FontSize="13" Foreground="#1E293B" Margin="0,0,0,8"/>
+                                        <TextBlock x:Name="TxtOzetTarihMetni" Text="8 Mart 2027" FontSize="12" Foreground="#64748B" Margin="0,0,0,8"/>
+
+                                        <Grid Margin="0,0,0,4">
+                                            <TextBlock Text="Toplam Rezervasyon:" FontSize="12" Foreground="#475569"/>
+                                            <TextBlock x:Name="TxtOzetToplamRezervasyon" Text="0" FontWeight="Bold" FontSize="12" HorizontalAlignment="Right" Foreground="#1E293B"/>
+                                        </Grid>
+                                        <Grid Margin="0,0,0,4">
+                                            <TextBlock Text="Aktif / Onaylı:" FontSize="12" Foreground="#475569"/>
+                                            <TextBlock x:Name="TxtOzetOnayli" Text="0" FontWeight="Bold" FontSize="12" HorizontalAlignment="Right" Foreground="#1565C0"/>
+                                        </Grid>
+                                        <Grid Margin="0,0,0,4">
+                                            <TextBlock Text="Kullanımda:" FontSize="12" Foreground="#475569"/>
+                                            <TextBlock x:Name="TxtOzetKullanimda" Text="0" FontWeight="Bold" FontSize="12" HorizontalAlignment="Right" Foreground="#2E7D32"/>
+                                        </Grid>
+                                        <Grid Margin="0,0,0,4">
+                                            <TextBlock Text="Tamamlanan:" FontSize="12" Foreground="#475569"/>
+                                            <TextBlock x:Name="TxtOzetTamamlanan" Text="0" FontWeight="Bold" FontSize="12" HorizontalAlignment="Right" Foreground="#546E7A"/>
+                                        </Grid>
+                                        <Grid Margin="0,0,0,4">
+                                            <TextBlock Text="İptal / Gelmedi:" FontSize="12" Foreground="#475569"/>
+                                            <TextBlock x:Name="TxtOzetIptalGelmedi" Text="0" FontWeight="Bold" FontSize="12" HorizontalAlignment="Right" Foreground="#C62828"/>
+                                        </Grid>
+                                        <Grid Margin="0,0,0,4">
+                                            <TextBlock Text="Bakım Penceresi:" FontSize="12" Foreground="#475569"/>
+                                            <TextBlock x:Name="TxtOzetBakim" Text="0" FontWeight="Bold" FontSize="12" HorizontalAlignment="Right" Foreground="#E65100"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Background="#F1F5F9" CornerRadius="6" Padding="10,8">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <materialDesign:PackIcon Kind="CursorDefaultClick" Width="16" Height="16" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                            <TextBlock Text="İpucu" FontWeight="SemiBold" FontSize="11.5" Foreground="#334155"/>
+                                        </StackPanel>
+                                        <TextBlock Text="Ayrıntıları görmek ve işlem (Giriş/Çıkış/İptal) yapmak için takvim üzerindeki herhangi bir rezervasyon kutusuna tıklayın."
+                                                   TextWrapping="Wrap" FontSize="11" Foreground="#64748B"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Alt Bildirim Alanı (Geri Bildirim İlkesi) -->
+                    <Border Grid.Row="2" x:Name="BrdPanelBildirim" Visibility="Collapsed" CornerRadius="6" Padding="8,6" Margin="0,8,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon x:Name="IcnPanelBildirim" Kind="CheckCircle" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock x:Name="TxtPanelBildirim" Text="İşlem tamamlandı" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </materialDesign:Card>
+        </Grid>
+    </Grid>
+</UserControl>

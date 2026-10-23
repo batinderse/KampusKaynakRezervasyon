@@ -4,10 +4,11 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:controls="clr-namespace:KampusKaynakRezervasyon.Desktop.Controls"
         mc:Ignorable="d"
         Title="Kampüs Kaynak Rezervasyon Sistemi"
-        Height="780" Width="1240"
-        MinHeight="650" MinWidth="950"
+        Height="840" Width="1300"
+        MinHeight="680" MinWidth="1020"
         WindowStartupLocation="CenterScreen"
         TextElement.Foreground="{DynamicResource MaterialDesignBody}"
         Background="{DynamicResource MaterialDesignPaper}"
@@ -88,19 +89,33 @@
                                 <TextBlock x:Name="TxtOzetKullaniciSayisi" Text="0 Kullanıcı" FontWeight="SemiBold" FontSize="12" Foreground="#4527A0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Border>
+                        <!-- Rezervasyon Sayısı -->
+                        <Border Background="#E1F5FE" CornerRadius="6" Padding="8,4" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="CalendarClock" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,4,0" Foreground="#0277BD"/>
+                                <TextBlock x:Name="TxtOzetRezervasyonSayisi" Text="0 Rezervasyon" FontWeight="SemiBold" FontSize="12" Foreground="#0277BD" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </StackPanel>
 
-                <!-- Eylem Butonları: Dosya Seç & Sıfırla -->
+                <!-- Eylem Butonları: Dosya Seç & Komut Dosyası & Sıfırla -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button x:Name="BtnDosyaSec" Click="BtnDosyaSec_Click" Style="{StaticResource MaterialDesignRaisedButton}" Margin="0,0,8,0" Height="36" Padding="12,0">
+                    <Button x:Name="BtnDosyaSec" Click="BtnDosyaSec_Click" Style="{DynamicResource MaterialDesignRaisedButton}" Margin="0,0,8,0" Height="36" Padding="12,0">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="FolderOpenOutline" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="Başlangıç Dosyası Seç..." VerticalAlignment="Center" FontWeight="Medium"/>
+                            <TextBlock Text="Başlangıç Dosyası..." VerticalAlignment="Center" FontWeight="Medium"/>
                         </StackPanel>
                     </Button>
 
-                    <Button x:Name="BtnYenidenYukle" Click="BtnYenidenYukle_Click" Style="{StaticResource MaterialDesignOutlinedButton}" Height="36" Padding="10,0" ToolTip="Mevcut dosyayı baştan yükleyerek tüm durumu sıfırlar">
+                    <Button x:Name="BtnKomutCalistir" Click="BtnKomutCalistir_Click" Style="{DynamicResource MaterialDesignOutlinedButton}" Margin="0,0,8,0" Height="36" Padding="10,0" ToolTip="Bir .jsonl komut dosyası yükleyip topluca çalıştırır">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="PlayBoxMultipleOutline" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,5,0" Foreground="#2E7D32"/>
+                            <TextBlock Text="Komut Dosyası (.jsonl)" VerticalAlignment="Center" FontWeight="Medium"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="BtnYenidenYukle" Click="BtnYenidenYukle_Click" Style="{DynamicResource MaterialDesignOutlinedButton}" Height="36" Padding="10,0" ToolTip="Mevcut dosyayı baştan yükleyerek tüm durumu sıfırlar">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="Refresh" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,4,0"/>
                             <TextBlock Text="Sıfırla" VerticalAlignment="Center"/>
@@ -120,7 +135,7 @@
                 </Grid.ColumnDefinitions>
                 <materialDesign:PackIcon x:Name="IcnDurum" Kind="CheckCircleOutline" Width="20" Height="20" VerticalAlignment="Center" Margin="0,0,8,0"/>
                 <TextBlock x:Name="TxtDurumMesaji" Grid.Column="1" VerticalAlignment="Center" FontWeight="Medium" TextWrapping="Wrap"/>
-                <Button Grid.Column="2" Style="{StaticResource MaterialDesignToolForegroundButton}" Width="24" Height="24" Padding="0" Click="BtnKapatDurumMesaji_Click">
+                <Button Grid.Column="2" Style="{DynamicResource MaterialDesignToolForegroundButton}" Width="24" Height="24" Padding="0" Click="BtnKapatDurumMesaji_Click">
                     <materialDesign:PackIcon Kind="Close" Width="16" Height="16"/>
                 </Button>
             </Grid>
@@ -135,7 +150,7 @@
                     <TextBlock Text="Başlangıç Dosyası Yüklenmesi Bekleniyor" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,8" Foreground="{DynamicResource MaterialDesignBody}"/>
                     <TextBlock Text="Sistemin kural ve kaynaklarını çalıştırmak için lütfen bir başlangıç JSON dosyası seçin. Yeni bir dosya seçtiğinizde tüm durum bu dosyaya göre sıfırlanıp yeniden kurulacaktır."
                                TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource MaterialDesignBodyLight}" FontSize="13" Margin="0,0,0,20"/>
-                    <Button Click="BtnDosyaSec_Click" Style="{StaticResource MaterialDesignRaisedButton}" HorizontalAlignment="Center" Padding="20,10">
+                    <Button Click="BtnDosyaSec_Click" Style="{DynamicResource MaterialDesignRaisedButton}" HorizontalAlignment="Center" Padding="20,10">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="FolderOpen" Width="20" Height="20" VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <TextBlock Text="JSON Başlangıç Dosyası Seç" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
@@ -144,15 +159,9 @@
                 </StackPanel>
             </Border>
 
-            <!-- Dosya Yüklendiğinde Aktif Olacak Ana Çalışma Alanı -->
+            <!-- Dosya Yüklendiğinde Aktif Olacak Ana Çalışma Alanı: KAYNAK TAKVİMİ -->
             <Grid x:Name="PnlAnaCalismaAlani" Visibility="Collapsed">
-                <!-- Gelecek adımlarda Takvim, Kullanıcı Paneli, Talep Formu, Eylemler, Simüle Saat ve Günlük buraya eklenecek -->
-                <materialDesign:Card Padding="16" UniformCornerRadius="8" VerticalAlignment="Top">
-                    <StackPanel>
-                        <TextBlock Text="✅ Başlangıç Dosyası Başarıyla Yüklendi" FontWeight="Bold" FontSize="15" Foreground="#2E7D32" Margin="0,0,0,8"/>
-                        <TextBlock x:Name="TxtDetayliDosyaBilgisi" Text="Detaylar yükleniyor..." TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource MaterialDesignBody}"/>
-                    </StackPanel>
-                </materialDesign:Card>
+                <controls:KaynakTakvimiControl x:Name="TakvimGorunumu" />
             </Grid>
         </Grid>
 

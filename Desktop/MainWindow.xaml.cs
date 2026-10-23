@@ -21,30 +21,20 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
+        // Takvimden gelen bildirimleri ana ekrana bağla (Geri Bildirim İlkesi)
+        TakvimGorunumu.BildirimGonderildi += (mesaj, basarili) =>
+        {
+            MesajGoster(mesaj, basarili ? BilgiTuru.Basari : BilgiTuru.Hata);
+            GostergeleriGuncelle();
+        };
+
+        TakvimGorunumu.SistemGuncellendi += () =>
+        {
+            GostergeleriGuncelle();
+        };
+
         Loaded += (_, _) =>
         {
-            // 1. Parametre olarak dosya yolu verilmişse doğrudan yükle
-            // if (!string.IsNullOrWhiteSpace(baslangicYolu) && File.Exists(baslangicYolu))
-            // {
-            //     BaslangicDosyasiYukle(Path.GetFullPath(baslangicYolu));
-            //     return;
-            // }
-
-            // 2. Varsayılan Data/baslangic.json varsa otomatik olarak yükle
-            // var varsayilanYol = Path.Combine(AppContext.BaseDirectory, "Data", "baslangic.json");
-            // if (File.Exists(varsayilanYol))
-            // {
-            //     BaslangicDosyasiYukle(varsayilanYol);
-            //     return;
-            // }
-
-            // var calismaDiziniVarsayilan = Path.Combine(Directory.GetCurrentDirectory(), "Data", "baslangic.json");
-            // if (File.Exists(calismaDiziniVarsayilan))
-            // {
-            //     BaslangicDosyasiYukle(calismaDiziniVarsayilan);
-            //     return;
-            // }
-
             // Dosya bulunamadıysa kullanıcıyı karşılama ekranında bilgilendir
             MesajGoster("Lütfen bir başlangıç dosyası seçiniz.", BilgiTuru.Bilgi);
         };
@@ -76,37 +66,14 @@ public partial class MainWindow : Window
             Sistem.DurumuYukle(veri);
             AktifDosyaYolu = Path.GetFullPath(dosyaYolu);
 
-            // Arayüz başlık ve özet rozetlerini güncelle
-            TxtAktifDosyaAdi.Text = Path.GetFileName(AktifDosyaYolu);
-            TxtAktifDosyaAdi.ToolTip = AktifDosyaYolu;
-            PnlOzetRozetler.Visibility = Visibility.Visible;
-            TxtOzetSaat.Text = veri.Saat.ToString("yyyy-MM-dd HH:mm");
-            TxtOzetKaynakSayisi.Text = $"{veri.Kaynaklar.Count} Kaynak";
-            TxtOzetKullaniciSayisi.Text = $"{veri.Kullanicilar.Count} Kullanıcı";
-
-            TxtSimuleSaatAlt.Text = $"Simüle Saat: {veri.Saat:yyyy-MM-dd HH:mm}";
-            TxtAltDurum.Text = $"{Path.GetFileName(AktifDosyaYolu)} başarıyla yüklendi ({DateTime.Now:HH:mm:ss})";
-
-            // Detay kartını güncelle
-            var kaynaklarListesi = veri.Kaynaklar.Count > 0
-                ? string.Join(", ", veri.Kaynaklar.Select(k => $"{k.Ad} ({k.Tur})"))
-                : "Kaynak tanımlanmamış";
-            var kullanicilarListesi = veri.Kullanicilar.Count > 0
-                ? string.Join(", ", veri.Kullanicilar.Select(k => $"{k.Ad} [{k.Rol}, {k.Bakiye} TL]"))
-                : "Kullanıcı tanımlanmamış";
-
-            TxtDetayliDosyaBilgisi.Text =
-                $"• Dosya: {Path.GetFileName(AktifDosyaYolu)}\n" +
-                $"• Simüle Başlangıç Saati: {veri.Saat:yyyy-MM-dd HH:mm}\n" +
-                $"• Tanımlı Kaynaklar ({veri.Kaynaklar.Count}): {kaynaklarListesi}\n" +
-                $"• Tanımlı Kullanıcılar ({veri.Kullanicilar.Count}): {kullanicilarListesi}\n" +
-                $"• Kaynak Türleri ({veri.KaynakTurleri.Count}): {string.Join(", ", veri.KaynakTurleri.Keys)}\n" +
-                $"• Rol Kuralları ({veri.Roller.Count}): {string.Join(", ", veri.Roller.Keys)}\n" +
-                $"• Bakım Pencereleri: {veri.BakimPencereleri.Count} adet tanımlı";
+            // Takvim kontrolüne sistemi bağla ve takvimi çiz
+            TakvimGorunumu.Bagla(Sistem);
 
             // Karşılama ekranını gizle, ana ekranı aç
             PnlKarsilama.Visibility = Visibility.Collapsed;
             PnlAnaCalismaAlani.Visibility = Visibility.Visible;
+
+            GostergeleriGuncelle();
 
             MesajGoster($"Başlangıç dosyası başarıyla yüklendi: {Path.GetFileName(AktifDosyaYolu)} (Tüm durum sıfırlandı)", BilgiTuru.Basari);
             return true;
@@ -126,6 +93,24 @@ public partial class MainWindow : Window
             MesajGoster($"Beklenmeyen hata: {ex.Message}", BilgiTuru.Hata);
             return false;
         }
+    }
+
+    private void GostergeleriGuncelle()
+    {
+        if (string.IsNullOrEmpty(AktifDosyaYolu))
+            return;
+
+        TxtAktifDosyaAdi.Text = Path.GetFileName(AktifDosyaYolu);
+        TxtAktifDosyaAdi.ToolTip = AktifDosyaYolu;
+        PnlOzetRozetler.Visibility = Visibility.Visible;
+
+        TxtOzetSaat.Text = Sistem.SimuleSaat.ToString("yyyy-MM-dd HH:mm");
+        TxtOzetKaynakSayisi.Text = $"{Sistem.Veri.Kaynaklar.Count} Kaynak";
+        TxtOzetKullaniciSayisi.Text = $"{Sistem.Veri.Kullanicilar.Count} Kullanıcı";
+        TxtOzetRezervasyonSayisi.Text = $"{Sistem.Rezervasyonlar.Count} Rezervasyon";
+
+        TxtSimuleSaatAlt.Text = $"Simüle Saat: {Sistem.SimuleSaat:yyyy-MM-dd HH:mm}";
+        TxtAltDurum.Text = $"{Path.GetFileName(AktifDosyaYolu)} aktif ({DateTime.Now:HH:mm:ss})";
     }
 
     private void BtnDosyaSec_Click(object sender, RoutedEventArgs e)
@@ -152,6 +137,61 @@ public partial class MainWindow : Window
         if (openFileDialog.ShowDialog() == true)
         {
             BaslangicDosyasiYukle(openFileDialog.FileName);
+        }
+    }
+
+    private async void BtnKomutCalistir_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrEmpty(AktifDosyaYolu))
+        {
+            MesajGoster("Önce bir başlangıç dosyası yüklemelisiniz.", BilgiTuru.Uyari);
+            return;
+        }
+
+        var openFileDialog = new OpenFileDialog
+        {
+            Title = "Komut Dosyası Seç (.jsonl)",
+            Filter = "JSONL Komut Dosyaları (*.jsonl)|*.jsonl|Tüm Dosyalar (*.*)|*.*"
+        };
+
+        var initialDir = Path.GetDirectoryName(AktifDosyaYolu);
+        if (!string.IsNullOrEmpty(initialDir) && Directory.Exists(initialDir))
+        {
+            openFileDialog.InitialDirectory = initialDir;
+        }
+
+        if (openFileDialog.ShowDialog() == true)
+        {
+            try
+            {
+                var komutlar = await KomutDosyasiOkuyucu.OkuAsync(openFileDialog.FileName);
+                int basarili = 0;
+                int hatali = 0;
+
+                foreach (var komut in komutlar)
+                {
+                    var sonuc = Sistem.KomutCalistir(komut);
+                    if (sonuc.TryGetValue("durum", out var durum) && durum?.ToString() == "TAMAM")
+                    {
+                        basarili++;
+                    }
+                    else
+                    {
+                        hatali++;
+                    }
+                }
+
+                TakvimGorunumu.TakvimiYenile();
+                GostergeleriGuncelle();
+
+                MesajGoster(
+                    $"Komut dosyası çalıştırıldı: {Path.GetFileName(openFileDialog.FileName)} ({basarili} başarılı, {hatali} ret/hata)",
+                    hatali == 0 ? BilgiTuru.Basari : BilgiTuru.Bilgi);
+            }
+            catch (Exception ex)
+            {
+                MesajGoster($"Komut dosyası çalıştırılırken hata oluştu: {ex.Message}", BilgiTuru.Hata);
+            }
         }
     }
 
