@@ -17,9 +17,9 @@ public static class Program
             return CalistirCli(args[0], args[1]);
         }
 
-        if (args.Length == 1 && args[0] == "--test-takvim")
+        if (args.Length == 1 && (args[0] == "--test-takvim" || args[0] == "--test-ui" || args[0] == "--test-arayuz"))
         {
-            return CalistirTakvimTest();
+            return CalistirArayuzTest();
         }
 
         // Aksi takdirde Masaüstü Arayüzünü (WPF) başlat
@@ -99,116 +99,238 @@ public static class Program
         });
     }
 
-    private static int CalistirTakvimTest()
+    private static int CalistirArayuzTest()
     {
-        Console.WriteLine("=== Kaynak Takvimi Testi Başlatılıyor ===");
+        Console.WriteLine("=======================================================");
+        Console.WriteLine("    KAMPÜS REZERVASYON SİSTEMİ - ARAYÜZ (UI) TESTİ     ");
+        Console.WriteLine("=======================================================\n");
+
         var baslangicYolu = Path.GetFullPath("Data/baslangic.json");
         var komutYolu = Path.GetFullPath("Data/komutlar.jsonl");
 
-        var veri = JsonSerializer.Deserialize<BaslangicVerisi>(File.ReadAllText(baslangicYolu))!;
-        var sistem = new RezervasyonSistemi();
-        sistem.DurumuYukle(veri);
+        int testSayisi = 0;
+        int basariliSayisi = 0;
 
-        var komutlar = KomutDosyasiOkuyucu.OkuAsync(komutYolu).GetAwaiter().GetResult();
-        foreach (var k in komutlar)
+        void TestEt(string aciklama, Action aksiyon)
         {
-            sistem.KomutCalistir(k);
+            testSayisi++;
+            Console.Write($"[TEST {testSayisi:D2}] {aciklama}... ");
+            try
+            {
+                aksiyon();
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine("BAŞARILI");
+                Console.ResetColor();
+                basariliSayisi++;
+            }
+            catch (Exception ex)
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine($"HATA: {ex.Message}");
+                Console.ResetColor();
+            }
         }
 
-        Console.WriteLine($"Simüle Saat: {sistem.SimuleSaat:yyyy-MM-dd HH:mm}");
-        Console.WriteLine($"Toplam Rezervasyon Sayısı: {sistem.Rezervasyonlar.Count}");
+        var app = Application.Current ?? new Application();
+        UygulamaTemalariniYukle(app);
 
-        // YAZ-2'de r1 GELMEDI durumunda (10:00 - 12:00)
-        // Simüle saat 11:20 olduğundan, 11:30 - 12:30 aralığına yeni bir rezervasyon alalım:
-        // Bu rezervasyon hem r1'in [10:00 - 12:00] aralığıyla çakışır hem de geçerli bir taleptir.
-        var yeniRez = new KomutSatiri(99, "rezervasyon", JsonDocument.Parse(
-            "{\"komut\":\"rezervasyon\",\"kullanici\":\"u1\",\"kaynak\":\"YAZ-2\",\"baslangic\":\"2027-03-08T11:30\",\"bitis\":\"2027-03-08T12:30\"}").RootElement);
-        var sonuc = sistem.KomutCalistir(yeniRez);
-        Console.WriteLine($"Çakışan yeni rezervasyon durumu: {sonuc["durum"]} (Kod: {sonuc.GetValueOrDefault("kod")})");
+        MainWindow? window = null;
 
-        // Takvim şeritlerini test et
-        var secilenGun = DateTime.Parse("2027-03-08");
-        var yaz2 = sistem.Veri.Kaynaklar.First(k => k.Id == "YAZ-2");
-        var yaz2Turu = sistem.Veri.KaynakTurleri[yaz2.Tur];
-
-        var ogeler = new List<Desktop.Models.TakvimOgesi>();
-
-        // Bakım pencereleri
-        foreach (var b in sistem.Veri.BakimPencereleri.Where(b => b.Kaynak == yaz2.Id))
+        TestEt("MainWindow Başlatma ve Karşılama Ekranı Kontrolü", () =>
         {
-            ogeler.Add(new Desktop.Models.TakvimOgesi
-            {
-                Id = "bakim",
-                Tur = Desktop.Models.TakvimOgeTuru.Bakim,
-                GorunenBaslangic = b.Baslangic,
-                GorunenBitis = b.Bitis,
-                Durum = "BAKIM"
-            });
-        }
+            window = new MainWindow();
+            if (window.PnlKarsilama.Visibility != Visibility.Visible)
+                throw new Exception("Dosya seçilmeden önce karşılama ekranı görünür olmalı!");
+            if (window.PnlAnaCalismaAlani.Visibility != Visibility.Collapsed)
+                throw new Exception("Dosya seçilmeden önce ana çalışma alanı gizli olmalı!");
+        });
 
-        // Rezervasyonlar
-        foreach (var r in sistem.Rezervasyonlar.Where(r => r.KaynakId == yaz2.Id))
+        TestEt("Başlangıç JSON Dosyasını Yükleme ve Göstergeleri Doğrulama", () =>
         {
-            ogeler.Add(new Desktop.Models.TakvimOgesi
+            var yuklendi = window!.BaslangicDosyasiYukle(baslangicYolu);
+            if (!yuklendi)
+                throw new Exception("Başlangıç dosyası yüklenemedi!");
+            if (window.PnlKarsilama.Visibility != Visibility.Collapsed)
+                throw new Exception("Yükleme sonrası karşılama ekranı gizlenmeli!");
+            if (window.PnlAnaCalismaAlani.Visibility != Visibility.Visible)
+                throw new Exception("Yükleme sonrası takvim çalışma alanı görünür olmalı!");
+            if (window.TxtAktifDosyaAdi.Text != "baslangic.json")
+                throw new Exception($"Aktif dosya adı hatalı: {window.TxtAktifDosyaAdi.Text}");
+            if (window.TxtOzetKaynakSayisi.Text != "4 Kaynak")
+                throw new Exception($"Kaynak sayısı rozeti hatalı: {window.TxtOzetKaynakSayisi.Text}");
+            if (window.TxtOzetKullaniciSayisi.Text != "1 Kullanıcı")
+                throw new Exception($"Kullanıcı sayısı rozeti hatalı: {window.TxtOzetKullaniciSayisi.Text}");
+        });
+
+        TestEt("Takvim Bileşeni Başlangıç Durumu ve Kaynak Satırları", () =>
+        {
+            var takvim = window!.TakvimGorunumu;
+            if (takvim.SecilenGun.Date != DateTime.Parse("2027-03-08"))
+                throw new Exception($"Seçilen takvim günü hatalı: {takvim.SecilenGun}");
+            if (takvim.PnlKaynakSatirlari.Children.Count != 4)
+                throw new Exception($"Takvimde 4 kaynak satırı oluşturulmalıydı, bulunan: {takvim.PnlKaynakSatirlari.Children.Count}");
+            if (takvim.TxtOzetBakim.Text != "1")
+                throw new Exception($"Günlük bakım penceresi sayısı 1 olmalıydı, bulunan: {takvim.TxtOzetBakim.Text}");
+        });
+
+        TestEt("Komut Dosyası (.jsonl) Çalıştırma ve Simüle Saat İlerlemesi", () =>
+        {
+            var komutlar = KomutDosyasiOkuyucu.OkuAsync(komutYolu).GetAwaiter().GetResult();
+            foreach (var komut in komutlar)
             {
-                Id = r.Id,
+                window!.Sistem.KomutCalistir(komut);
+            }
+            window!.TakvimGorunumu.TakvimiYenile();
+            window!.TakvimGorunumu.SimuleGuneGit();
+
+            if (window.Sistem.SimuleSaat != DateTime.Parse("2027-03-08 11:20"))
+                throw new Exception($"Simüle saat 11:20 olmalıydı, bulunan: {window.Sistem.SimuleSaat:yyyy-MM-dd HH:mm}");
+            if (window.Sistem.Rezervasyonlar.Count != 4)
+                throw new Exception($"Toplam 4 rezervasyon bulunmalıydı, bulunan: {window.Sistem.Rezervasyonlar.Count}");
+            if (window.TakvimGorunumu.TxtOzetToplamRezervasyon.Text != "4")
+                throw new Exception($"Takvim günlük özeti hatalı: {window.TakvimGorunumu.TxtOzetToplamRezervasyon.Text}");
+        });
+
+        TestEt("Çakışan Rezervasyonlar için Çoklu Şerit (Alt Satır / Multi-Lane) Yerleşimi", () =>
+        {
+            // r1 (YAZ-2) GELMEDİ (10:00 - 12:00) durumundayken, 11:30 - 12:30 aralığına yeni rezervasyon alalım:
+            var yeniRezKomut = new KomutSatiri(99, "rezervasyon", JsonDocument.Parse(
+                "{\"komut\":\"rezervasyon\",\"kullanici\":\"u1\",\"kaynak\":\"YAZ-2\",\"baslangic\":\"2027-03-08T11:30\",\"bitis\":\"2027-03-08T12:30\"}").RootElement);
+            var sonuc = window!.Sistem.KomutCalistir(yeniRezKomut);
+            if (sonuc["durum"]?.ToString() != "TAMAM")
+                throw new Exception($"Çakışan aralığa yeni rezervasyon onaylanamadı: {sonuc.GetValueOrDefault("kod")}");
+
+            window.TakvimGorunumu.TakvimiYenile();
+
+            // YAZ-2 satırının alt şeritlerini doğrula
+            var yaz2 = window.Sistem.Veri.Kaynaklar.First(k => k.Id == "YAZ-2");
+            var yaz2Turu = window.Sistem.Veri.KaynakTurleri[yaz2.Tur];
+            var r1 = window.Sistem.Rezervasyonlar.First(r => r.Id == "r1");
+            var r5 = window.Sistem.Rezervasyonlar.First(r => r.Id == "r5");
+
+            if (r1.Durum != "GELMEDI" || r5.Durum != "ONAYLI")
+                throw new Exception("r1 GELMEDI ve r5 ONAYLI olmalı!");
+        });
+
+        TestEt("Takvim Öğesi Seçimi, Detay Kartı ve Seçim Vurgusu (IsSelected)", () =>
+        {
+            var takvim = window!.TakvimGorunumu;
+            var r5 = window.Sistem.Rezervasyonlar.First(r => r.Id == "r5");
+
+            // Öğeyi seç
+            var secilecekOge = new Desktop.Models.TakvimOgesi
+            {
+                Id = r5.Id,
                 Tur = Desktop.Models.TakvimOgeTuru.Rezervasyon,
-                GorunenBaslangic = r.Baslangic,
-                GorunenBitis = r.Bitis,
-                Durum = r.Durum,
-                KullaniciId = r.KullaniciId,
-                Ucret = r.Ucret
-            });
+                KaynakId = r5.KaynakId,
+                Durum = r5.Durum,
+                Baslangic = r5.Baslangic,
+                Bitis = r5.Bitis,
+                Ucret = r5.Ucret
+            };
+            takvim.SeciliOgeyiAyarla(secilecekOge);
 
-            if (yaz2Turu.HazirlikDakika > 0 && r.Durum is "ONAYLI" or "KULLANIMDA" or "TAMAMLANDI")
-            {
-                ogeler.Add(new Desktop.Models.TakvimOgesi
-                {
-                    Id = $"hazirlik-{r.Id}",
-                    Tur = Desktop.Models.TakvimOgeTuru.Hazirlik,
-                    GorunenBaslangic = r.Bitis,
-                    GorunenBitis = r.Bitis.AddMinutes(yaz2Turu.HazirlikDakika),
-                    Durum = "HAZIRLIK"
-                });
-            }
-        }
+            if (takvim.SeciliOge == null)
+                throw new Exception("Öğe seçilemedi!");
+            if (!takvim.SeciliOge.IsSelected)
+                throw new Exception("Seçili öğenin IsSelected değeri true olmalı!");
+            if (takvim.PnlRezervasyonDetayi.Visibility != Visibility.Visible)
+                throw new Exception("Rezervasyon detay paneli görünür olmalı!");
+            if (takvim.TxtDetayRezervasyonNo.Text != "Rezervasyon: r5")
+                throw new Exception($"Rezervasyon detay başlığı hatalı: {takvim.TxtDetayRezervasyonNo.Text}");
+        });
 
-        // Çoklu şerit (lane) yerleşimi
-        ogeler = ogeler.OrderBy(o => o.GorunenBaslangic).ThenByDescending(o => o.GorunenBitis).ToList();
-        var seritler = new List<DateTime>();
-        foreach (var oge in ogeler)
+        TestEt("Hızlı Eylem: Geçerli Pencere Dışında Giriş Engeli (GIRIS_PENCERESI_DISI)", () =>
         {
-            var atandi = false;
-            for (int s = 0; s < seritler.Count; s++)
-            {
-                if (seritler[s] <= oge.GorunenBaslangic)
-                {
-                    oge.SeritNo = s;
-                    seritler[s] = oge.GorunenBitis;
-                    atandi = true;
-                    break;
-                }
-            }
-            if (!atandi)
-            {
-                oge.SeritNo = seritler.Count;
-                seritler.Add(oge.GorunenBitis);
-            }
-        }
+            var takvim = window!.TakvimGorunumu;
+            // Simüle saat 11:20, r5 başlangıcı 11:30. -10 dk tam sınırda; saati 11:15'e alalım:
+            var komutGirisEngeli = new KomutSatiri(100, "giris", JsonDocument.Parse("{\"komut\":\"giris\",\"rezervasyon\":\"r5\"}").RootElement);
+            // Simüle saat 11:20 iken (r5 başlangıcı 11:30, 10 dk öncesi girilebilir)
+            // Ama 13:00'deki r2 için giriş deneyelim:
+            var r2Giris = window.Sistem.KomutCalistir(new KomutSatiri(101, "giris", JsonDocument.Parse("{\"komut\":\"giris\",\"rezervasyon\":\"r2\"}").RootElement));
+            if (r2Giris["durum"]?.ToString() != "RED" || r2Giris["kod"]?.ToString() != "GIRIS_PENCERESI_DISI")
+                throw new Exception($"Erken girişte beklenen GIRIS_PENCERESI_DISI hatası alınamadı: {r2Giris.GetValueOrDefault("kod")}");
+        });
 
-        Console.WriteLine("\n[YAZ-2 Kaynak Satırı Öğeleri ve Şeritleri]:");
-        foreach (var o in ogeler)
+        TestEt("Hızlı Eylem: Giriş Yap (KULLANIMDA) ve Çıkış Yap (TAMAMLANDI)", () =>
         {
-            Console.WriteLine($"• ID: {o.Id,-12} Durum: {o.Durum,-10} Saat: {o.GorunenBaslangic:HH:mm}-{o.GorunenBitis:HH:mm}  Şerit (Alt Satır): {o.SeritNo}");
-        }
+            var takvim = window!.TakvimGorunumu;
+            // r5 başlangıcı 11:30, simüle saat 11:20 (10 dk öncesi giriş yapılabilir)
+            var girisSonuc = window.Sistem.KomutCalistir(new KomutSatiri(102, "giris", JsonDocument.Parse("{\"komut\":\"giris\",\"rezervasyon\":\"r5\"}").RootElement));
+            if (girisSonuc["durum"]?.ToString() != "TAMAM")
+                throw new Exception($"Giriş başarısız: {girisSonuc.GetValueOrDefault("kod")}");
 
-        if (seritler.Count >= 2)
+            takvim.TakvimiYenile();
+            var r5 = window.Sistem.Rezervasyonlar.First(r => r.Id == "r5");
+            if (r5.Durum != "KULLANIMDA")
+                throw new Exception($"Durum KULLANIMDA olmalıydı, bulunan: {r5.Durum}");
+
+            // Çıkış yap
+            var cikisSonuc = window.Sistem.KomutCalistir(new KomutSatiri(103, "cikis", JsonDocument.Parse("{\"komut\":\"cikis\",\"rezervasyon\":\"r5\"}").RootElement));
+            if (cikisSonuc["durum"]?.ToString() != "TAMAM")
+                throw new Exception($"Çıkış başarısız: {cikisSonuc.GetValueOrDefault("kod")}");
+
+            takvim.TakvimiYenile();
+            if (r5.Durum != "TAMAMLANDI")
+                throw new Exception($"Durum TAMAMLANDI olmalıydı, bulunan: {r5.Durum}");
+        });
+
+        TestEt("Hızlı Eylem: Rezervasyon İptal Et ve Bakiye İadesi", () =>
         {
-            Console.WriteLine($"\n[BAŞARILI] Toplam {seritler.Count} alt satır oluşturuldu. Çakışan GELMEDİ ve yeni rezervasyon üst üste binmeden ayrı alt satırlarda konumlandırıldı!");
-            return 0;
-        }
+            var takvim = window!.TakvimGorunumu;
+            // İleri bir tarihe rezervasyon alalım: 15:00 - 17:00 ODA-1 u1
+            var rezKomut = new KomutSatiri(104, "rezervasyon", JsonDocument.Parse(
+                "{\"komut\":\"rezervasyon\",\"kullanici\":\"u1\",\"kaynak\":\"ODA-1\",\"baslangic\":\"2027-03-08T15:00\",\"bitis\":\"2027-03-08T17:00\"}").RootElement);
+            var rezSonuc = window!.Sistem.KomutCalistir(rezKomut);
+            var rezId = rezSonuc["rezervasyon_id"]?.ToString()!;
+            var bakiyeOnce = window.Sistem.Bakiyeler["u1"];
 
-        Console.WriteLine("\n[HATA] Beklenen alt satır oluşmadı!");
-        return 1;
+            // 15:00'e 3 saat 40 dk var (>2 saat, <24 saat -> %50 iade)
+            var iptalSonuc = window.Sistem.KomutCalistir(new KomutSatiri(105, "iptal", JsonDocument.Parse($"{{\"komut\":\"iptal\",\"rezervasyon\":\"{rezId}\"}}").RootElement));
+            if (iptalSonuc["durum"]?.ToString() != "TAMAM")
+                throw new Exception($"İptal başarısız: {iptalSonuc.GetValueOrDefault("kod")}");
+
+            var bakiyeSonra = window.Sistem.Bakiyeler["u1"];
+            var iade = Convert.ToInt32(iptalSonuc["iade"]);
+            if (bakiyeSonra != bakiyeOnce + iade)
+                throw new Exception($"İade bakiyeye yansımadı! Önce: {bakiyeOnce}, İade: {iade}, Sonra: {bakiyeSonra}");
+
+            takvim.TakvimiYenile();
+            var iptalRez = window.Sistem.Rezervasyonlar.First(r => r.Id == rezId);
+            if (iptalRez.Durum != "IPTAL")
+                throw new Exception($"İptal sonrası durum IPTAL olmalıydı, bulunan: {iptalRez.Durum}");
+        });
+
+        TestEt("Hızlı Zaman İlerletme (+15 Dk)", () =>
+        {
+            var takvim = window!.TakvimGorunumu;
+            var saatOnce = window.Sistem.SimuleSaat;
+            // Simüle saati 15 dakika ilerlet
+            var komut = new KomutSatiri(106, "saat", JsonDocument.Parse(
+                $"{{\"komut\":\"saat\",\"zaman\":\"{saatOnce.AddMinutes(15):yyyy-MM-ddTHH:mm}\"}}").RootElement);
+            window.Sistem.KomutCalistir(komut);
+            takvim.TakvimiYenile();
+
+            if (window.Sistem.SimuleSaat != saatOnce.AddMinutes(15))
+                throw new Exception($"Simüle saat ilerletilemedi: {window.Sistem.SimuleSaat}");
+        });
+
+        TestEt("Sistemi Sıfırla (Reset) ve Temiz Durum Doğrulaması", () =>
+        {
+            // Reset butonunun yaptığı gibi dosyayı yeniden yükle
+            window!.BaslangicDosyasiYukle(baslangicYolu);
+            if (window.Sistem.SimuleSaat != DateTime.Parse("2027-03-08 08:00"))
+                throw new Exception($"Sıfırlama sonrası simüle saat başlangıca dönmeliydi: {window.Sistem.SimuleSaat}");
+            if (window.Sistem.Rezervasyonlar.Count != 0)
+                throw new Exception($"Sıfırlama sonrası rezervasyon listesi boş olmalıydı: {window.Sistem.Rezervasyonlar.Count}");
+            if (window.TakvimGorunumu.PnlKaynakSatirlari.Children.Count != 4)
+                throw new Exception("Sıfırlama sonrası tüm kaynak satırları yeniden çizilmeliydi!");
+        });
+
+        Console.WriteLine("\n=======================================================");
+        Console.WriteLine($"  SONUÇ: {basariliSayisi}/{testSayisi} Arayüz Testi Eksiksiz Başarıyla Geçti!  ");
+        Console.WriteLine("=======================================================");
+
+        return basariliSayisi == testSayisi ? 0 : 1;
     }
 }

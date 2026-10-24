@@ -1,0 +1,66 @@
+<UserControl x:Class="KampusKaynakRezervasyon.Desktop.Controls.KullaniciPaneliControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <Grid Margin="18">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+            <StackPanel Width="320">
+                <TextBlock Text="Kullanıcı paneli" FontSize="22" FontWeight="Bold"/>
+                <TextBlock Text="Kullanıcı seçin; hesap ve kayıt bilgileri burada güncellenir." Foreground="#667085" Margin="0,3,0,0"/>
+            </StackPanel>
+            <ComboBox x:Name="CmbKullanici" Width="300" VerticalAlignment="Center" DisplayMemberPath="GorunenAd" SelectedValuePath="Id" SelectionChanged="CmbKullanici_SelectionChanged"/>
+        </StackPanel>
+        <UniformGrid Grid.Row="1" Columns="2" Margin="0,0,0,14">
+            <materialDesign:Card Padding="16" Margin="0,0,7,0"><StackPanel><TextBlock Text="BAKİYE" FontSize="11" Foreground="#64748B"/><TextBlock x:Name="TxtBakiye" Text="—" FontSize="23" FontWeight="Bold" Foreground="#1565C0"/></StackPanel></materialDesign:Card>
+            <materialDesign:Card Padding="16" Margin="7,0,0,0"><StackPanel><TextBlock Text="GÜVENİLİRLİK" FontSize="11" Foreground="#64748B"/><TextBlock x:Name="TxtGuvenilirlik" Text="—" FontSize="23" FontWeight="Bold" Foreground="#2E7D32"/></StackPanel></materialDesign:Card>
+        </UniformGrid>
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+            <materialDesign:Card Padding="14" Margin="0,0,7,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Rezervasyonlar" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                    <!-- Eylem sonucu (iade, bakiye, güvenilirlik, OTOMATIK_ATAMA…) işlemin yapıldığı listenin hemen altında görünür. -->
+                    <Border x:Name="BrdEylemSonuc" DockPanel.Dock="Bottom" Visibility="Collapsed" CornerRadius="6" Padding="10,7" Margin="0,8,0,0">
+                        <TextBlock x:Name="TxtEylemSonuc" TextWrapping="Wrap" FontSize="12" FontWeight="SemiBold"/>
+                    </Border>
+                    <DataGrid x:Name="GridRezervasyonlar" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="No" Binding="{Binding Id}" Width="50"/>
+                            <DataGridTextColumn Header="Kaynak" Binding="{Binding Kaynak}" Width="*"/>
+                            <DataGridTextColumn Header="Başlangıç" Binding="{Binding Baslangic}" Width="125"/>
+                            <DataGridTextColumn Header="Bitiş" Binding="{Binding Bitis}" Width="125"/>
+                            <DataGridTextColumn Header="Durum" Binding="{Binding Durum}" Width="95"/>
+                            <DataGridTextColumn Header="Ücret" Binding="{Binding Ucret}" Width="55"/>
+                            <DataGridTemplateColumn Header="Eylem" Width="Auto">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="Giriş" Tag="{Binding Id}" Click="Giris_Click" Visibility="{Binding GirisGorunur}" Style="{DynamicResource MaterialDesignOutlinedButton}" Height="26" Padding="9,0" FontSize="11" Margin="0,0,4,0"/>
+                                            <Button Content="Çıkış" Tag="{Binding Id}" Click="Cikis_Click" Visibility="{Binding CikisGorunur}" Style="{DynamicResource MaterialDesignOutlinedButton}" Height="26" Padding="9,0" FontSize="11" Margin="0,0,4,0"/>
+                                            <Button Content="İptal" Tag="{Binding Id}" Click="Iptal_Click" Visibility="{Binding IptalGorunur}" Style="{DynamicResource MaterialDesignOutlinedButton}" Height="26" Padding="9,0" FontSize="11"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </materialDesign:Card>
+            <materialDesign:Card Grid.Column="1" Padding="14" Margin="7,0,0,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Bekleme kayıtları" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                    <DataGrid x:Name="GridBeklemeler" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="No" Binding="{Binding Id}" Width="55"/>
+                            <DataGridTextColumn Header="Kaynak" Binding="{Binding Kaynak}" Width="*"/>
+                            <DataGridTextColumn Header="Başlangıç" Binding="{Binding Baslangic}" Width="140"/>
+                            <DataGridTextColumn Header="Bitiş" Binding="{Binding Bitis}" Width="140"/>
+                            <DataGridTextColumn Header="Kayıt" Binding="{Binding KayitSaati}" Width="140"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </materialDesign:Card>
+        </Grid>
+    </Grid>
+</UserControl>

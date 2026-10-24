@@ -1,27 +1,46 @@
 # Kampüs Kaynak Rezervasyon Sistemi
 
-Gereksinim: .NET 8 SDK.
+Kampüs kaynakları için rezervasyon, paket talebi, bekleme kaydı ve simülasyon işlemlerini sağlayan Windows masaüstü uygulaması.
 
-## Windows
+## Gereksinimler
 
-Proje klasöründe PowerShell açıp örnek senaryoyu çalıştırın:
+- Windows 10 veya üzeri
+- .NET 8 SDK
+- NuGet paketlerini geri yüklemek için internet erişimi (veya paketin önceden önbelleğe alınmış olması)
+
+Arayüz WPF kullanır ve `MaterialDesignThemes` NuGet paketine bağlıdır. İlk derlemede `dotnet restore` bu bağımlılığı NuGet üzerinden indirir. Dolayısıyla proje harici NuGet paketi olmadan derlenmez.
+
+## Masaüstü arayüzünü çalıştırma
+
+Proje klasöründe PowerShell açın:
+
+```powershell
+dotnet restore .\KampusKaynakRezervasyon.csproj
+dotnet run --project .\KampusKaynakRezervasyon.csproj
+```
+
+Uygulama açılınca **Başlangıç Dosyası...** düğmesiyle bir JSON dosyası seçin. Örnek dosya `Data/baslangic.json` konumundadır. Bir dosyayı başlangıçta otomatik yüklemek için:
+
+```powershell
+dotnet run --project .\KampusKaynakRezervasyon.csproj -- .\Data\baslangic.json
+```
+
+Arayüzde kaynak takviminden günü ve kaynakları inceleyebilir, rezervasyon talep edebilir, kullanıcı panelinden bakiyeyi ve kayıtları görebilir, simüle saati ilerletebilir ve olay günlüğünü inceleyebilirsiniz. **Yeni Kayıtlar** sekmesi kullanıcı veya kaynak ekler. Durum uygulama belleğinde tutulur; başlangıç dosyasını yeniden yüklemek oturumu sıfırlar.
+
+## Komut satırı senaryosu
+
+Uygulamayı başlangıç JSON’u ve JSONL komut dosyasıyla başlatmak, her komutun JSON sonucunu standart çıktıya yazdırır:
 
 ```powershell
 .\calistir.bat .\Data\baslangic.json .\Data\komutlar.jsonl > .\sonuclar_uretilen.jsonl
 ```
 
-Uygulama her komut için bir JSON satırı üretir. Beklenen örnek sonuçlar `Data/sonuclar.jsonl` içindedir; üretilen sonucu ayrı dosyaya yazın.
+Beklenen örnek sonuçlar `Data/sonuclar.jsonl` dosyasındadır. Komut satırı modu WPF penceresi açmaz.
 
-Varsayılan örneği doğrudan çalıştırmak için:
+## Platform
 
-```powershell
-.\calistir.bat
-```
+Proje `net8.0-windows` ve WPF hedeflediği için masaüstü uygulaması Windows'ta çalışır. `calistir.sh` Unix benzeri sistemlerde destek varmış izlenimi vermemesi için yalnızca uyumsuzluğu bildirir. Linux/macOS için taşınabilir bir WPF arayüzü sağlanmamaktadır.
 
-Varsayılan olarak `Data` klasöründeki başlangıç ve komut dosyaları kullanılır. Betik, .NET'in NuGet ayarlarını proje içindeki yerel bir profile yönlendirir; bu proje harici NuGet paketi gerektirmez.
+## Tasarım kararları
 
-## Linux / macOS
-
-```sh
-./calistir.sh Data/baslangic.json Data/komutlar.jsonl > sonuclar_uretilen.jsonl
-```
+Arayüz tercihlerinin gerekçeleri için [Tasarım Kararları Raporu](TASARIM_KARARLARI.md) dosyasına bakın.

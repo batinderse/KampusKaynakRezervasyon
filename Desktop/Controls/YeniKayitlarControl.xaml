@@ -1,0 +1,42 @@
+<UserControl x:Class="KampusKaynakRezervasyon.Desktop.Controls.YeniKayitlarControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="18">
+            <TextBlock Text="Yeni kullanıcı ve kaynak" FontSize="22" FontWeight="Bold"/>
+            <TextBlock Text="Seçenekler yüklü başlangıç dosyasındaki tanımlardan alınır. Kayıtlar bellekte tutulur." Foreground="#667085" Margin="0,3,0,14"/>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <materialDesign:Card Padding="18" Margin="0,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="Kullanıcı ekle" FontSize="17" FontWeight="Bold" Margin="0,0,0,10"/>
+                        <TextBox x:Name="TxtKullaniciId" materialDesign:HintAssist.Hint="Kullanıcı kimliği" Margin="0,0,0,8"/>
+                        <TextBox x:Name="TxtKullaniciAd" materialDesign:HintAssist.Hint="Ad soyad" Margin="0,0,0,8"/>
+                        <ComboBox x:Name="CmbRol" materialDesign:HintAssist.Hint="Rol" Margin="0,0,0,8" SelectionChanged="CmbRol_SelectionChanged"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBox x:Name="TxtBakiye" Width="150" Text="0" materialDesign:HintAssist.Hint="Başlangıç bakiyesi (KP)" Margin="0,0,8,0"/>
+                            <TextBox x:Name="TxtGuvenilirlik" Width="150" Text="80" materialDesign:HintAssist.Hint="Güvenilirlik (0–100)"/>
+                        </StackPanel>
+                        <TextBlock Text="Sertifikalar (birden fazla seçilebilir)" FontSize="12" FontWeight="SemiBold" Margin="0,2,0,4"/>
+                        <ListBox x:Name="LstSertifikalar" SelectionMode="Multiple" Height="88"/>
+                        <Button Content="Kullanıcıyı ekle" Click="KullaniciEkle_Click" Style="{DynamicResource MaterialDesignRaisedButton}" HorizontalAlignment="Left" Margin="0,10,0,0" Padding="14,7"/>
+                        <TextBlock x:Name="TxtKullaniciSonuc" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </materialDesign:Card>
+                <materialDesign:Card Grid.Column="1" Padding="18" Margin="8,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Kaynak ekle" FontSize="17" FontWeight="Bold" Margin="0,0,0,10"/>
+                        <TextBox x:Name="TxtKaynakId" materialDesign:HintAssist.Hint="Kaynak kimliği" Margin="0,0,0,8"/>
+                        <TextBox x:Name="TxtKaynakAd" materialDesign:HintAssist.Hint="Kaynak adı" Margin="0,0,0,8"/>
+                        <ComboBox x:Name="CmbKaynakTuru" materialDesign:HintAssist.Hint="Kaynak türü" Margin="0,0,0,8"/>
+                        <TextBlock Text="İzinli roller (birden fazla seçilebilir)" FontSize="12" FontWeight="SemiBold" Margin="0,2,0,4"/>
+                        <ListBox x:Name="LstIzinliRoller" SelectionMode="Multiple" Height="132"/>
+                        <Button Content="Kaynağı ekle" Click="KaynakEkle_Click" Style="{DynamicResource MaterialDesignRaisedButton}" HorizontalAlignment="Left" Margin="0,10,0,0" Padding="14,7"/>
+                        <TextBlock x:Name="TxtKaynakSonuc" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </materialDesign:Card>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

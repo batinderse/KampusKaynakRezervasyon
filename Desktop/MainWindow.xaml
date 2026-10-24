@@ -8,7 +8,7 @@
         mc:Ignorable="d"
         Title="Kampüs Kaynak Rezervasyon Sistemi"
         Height="840" Width="1300"
-        MinHeight="680" MinWidth="1020"
+        MinHeight="680" MinWidth="1240"
         WindowStartupLocation="CenterScreen"
         TextElement.Foreground="{DynamicResource MaterialDesignBody}"
         Background="{DynamicResource MaterialDesignPaper}"
@@ -99,19 +99,12 @@
                     </StackPanel>
                 </StackPanel>
 
-                <!-- Eylem Butonları: Dosya Seç & Komut Dosyası & Sıfırla -->
+                <!-- Eylem Butonları: Dosya Seç & Sıfırla -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="BtnDosyaSec" Click="BtnDosyaSec_Click" Style="{DynamicResource MaterialDesignRaisedButton}" Margin="0,0,8,0" Height="36" Padding="12,0">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="FolderOpenOutline" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,6,0"/>
                             <TextBlock Text="Başlangıç Dosyası..." VerticalAlignment="Center" FontWeight="Medium"/>
-                        </StackPanel>
-                    </Button>
-
-                    <Button x:Name="BtnKomutCalistir" Click="BtnKomutCalistir_Click" Style="{DynamicResource MaterialDesignOutlinedButton}" Margin="0,0,8,0" Height="36" Padding="10,0" ToolTip="Bir .jsonl komut dosyası yükleyip topluca çalıştırır">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Kind="PlayBoxMultipleOutline" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,5,0" Foreground="#2E7D32"/>
-                            <TextBlock Text="Komut Dosyası (.jsonl)" VerticalAlignment="Center" FontWeight="Medium"/>
                         </StackPanel>
                     </Button>
 
@@ -161,7 +154,23 @@
 
             <!-- Dosya Yüklendiğinde Aktif Olacak Ana Çalışma Alanı: KAYNAK TAKVİMİ -->
             <Grid x:Name="PnlAnaCalismaAlani" Visibility="Collapsed">
-                <controls:KaynakTakvimiControl x:Name="TakvimGorunumu" />
+                <TabControl x:Name="TabsAna" SelectionChanged="TabsAna_SelectionChanged">
+                    <TabItem Header="Kaynak Takvimi">
+                        <controls:KaynakTakvimiControl x:Name="TakvimGorunumu" />
+                    </TabItem>
+                    <TabItem Header="Talep Formu">
+                        <controls:TalepFormuControl x:Name="TalepFormu" />
+                    </TabItem>
+                    <TabItem Header="Kullanıcı Paneli">
+                        <controls:KullaniciPaneliControl x:Name="KullaniciPaneli" />
+                    </TabItem>
+                    <TabItem Header="Olay Günlüğü">
+                        <controls:OlayGunluguControl x:Name="OlayGunlugu" />
+                    </TabItem>
+                    <TabItem Header="Yeni Kayıtlar">
+                        <controls:YeniKayitlarControl x:Name="YeniKayitlar" />
+                    </TabItem>
+                </TabControl>
             </Grid>
         </Grid>
 

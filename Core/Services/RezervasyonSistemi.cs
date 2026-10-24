@@ -10,6 +10,7 @@ public sealed class RezervasyonSistemi
     private readonly List<BeklemeKaydi> _beklemeler = [];
     private readonly Dictionary<string, int> _bakiyeler = [];
     private readonly Dictionary<string, int> _guvenilirlikler = [];
+    private int _sonrakiKomutNo = 1;
 
     public BaslangicVerisi Veri { get; private set; } = new();
     public DateTime SimuleSaat { get; private set; }
@@ -17,6 +18,7 @@ public sealed class RezervasyonSistemi
     public IReadOnlyList<BeklemeKaydi> Beklemeler => _beklemeler;
     public IReadOnlyDictionary<string, int> Bakiyeler => _bakiyeler;
     public IReadOnlyDictionary<string, int> Guvenilirlikler => _guvenilirlikler;
+    public event Action<KomutSatiri, Dictionary<string, object?>>? KomutTamamlandi;
 
     public int SonrakiRezervasyonNo { get; set; } = 1;
     public int SonrakiPaketNo { get; set; } = 1;
@@ -40,10 +42,20 @@ public sealed class RezervasyonSistemi
         SonrakiRezervasyonNo = 1;
         SonrakiPaketNo = 1;
         SonrakiBeklemeNo = 1;
+        _sonrakiKomutNo = 1;
     }
 
     public Dictionary<string, object?> KomutCalistir(KomutSatiri komut)
     {
+        if (komut.No <= 0)
+        {
+            komut = komut with { No = _sonrakiKomutNo++ };
+        }
+        else
+        {
+            _sonrakiKomutNo = Math.Max(_sonrakiKomutNo, komut.No + 1);
+        }
+
         var sonuc = YeniSonuc(komut.No, komut.Tur);
 
         switch (komut.Tur)
@@ -381,6 +393,7 @@ public sealed class RezervasyonSistemi
             }
         }
 
+        KomutTamamlandi?.Invoke(komut, sonuc);
         return sonuc;
     }
 

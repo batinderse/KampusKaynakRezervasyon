@@ -21,6 +21,14 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
+        TalepFormu.KullaniciSecimiDegisti += KullaniciPaneli.KullaniciSec;
+        KullaniciPaneli.KullaniciSecimiDegisti += TalepFormu.KullaniciSec;
+        TalepFormu.TalepOnaylandi += (gun, mesaj) =>
+        {
+            TabsAna.SelectedIndex = 0;
+            TakvimGorunumu.TalepSonucunuGoster(gun, mesaj);
+        };
+
         // Takvimden gelen bildirimleri ana ekrana bağla (Geri Bildirim İlkesi)
         TakvimGorunumu.BildirimGonderildi += (mesaj, basarili) =>
         {
@@ -30,14 +38,42 @@ public partial class MainWindow : Window
 
         TakvimGorunumu.SistemGuncellendi += () =>
         {
+            KullaniciPaneli.Yenile();
+            TalepFormu.SimuleSaatDegisti();
             GostergeleriGuncelle();
         };
+        TalepFormu.SistemGuncellendi += () =>
+        {
+            TakvimGorunumu.DurumuYenile();
+            KullaniciPaneli.Yenile();
+            GostergeleriGuncelle();
+        };
+        KullaniciPaneli.SistemGuncellendi += () =>
+        {
+            TakvimGorunumu.DurumuYenile();
+            GostergeleriGuncelle();
+        };
+        YeniKayitlar.SistemGuncellendi += TanimlarDegisti;
 
         Loaded += (_, _) =>
         {
-            // Dosya bulunamadıysa kullanıcıyı karşılama ekranında bilgilendir
-            MesajGoster("Lütfen bir başlangıç dosyası seçiniz.", BilgiTuru.Bilgi);
+            if (!string.IsNullOrEmpty(baslangicYolu) && File.Exists(baslangicYolu))
+            {
+                BaslangicDosyasiYukle(baslangicYolu);
+            }
+            else
+            {
+                // Dosya seçilmediyse kullanıcıyı karşılama ekranında bilgilendir
+                MesajGoster("Lütfen bir başlangıç dosyası seçiniz.", BilgiTuru.Bilgi);
+            }
         };
+    }
+
+    private void TabsAna_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (!ReferenceEquals(sender, TabsAna) || string.IsNullOrEmpty(AktifDosyaYolu)) return;
+        if (TabsAna.SelectedIndex == 0) TakvimGorunumu.DurumuYenile();
+        if (TabsAna.SelectedIndex == 1) TalepFormu.BakiyePaneliniYenile();
     }
 
     /// <summary>
@@ -67,7 +103,12 @@ public partial class MainWindow : Window
             AktifDosyaYolu = Path.GetFullPath(dosyaYolu);
 
             // Takvim kontrolüne sistemi bağla ve takvimi çiz
-            TakvimGorunumu.Bagla(Sistem);
+            TakvimGorunumu.Bagla(Sistem, yeniBaslangic: true);
+            TalepFormu.Bagla(Sistem, yeniBaslangic: true);
+            KullaniciPaneli.Bagla(Sistem, yeniBaslangic: true);
+            OlayGunlugu.Temizle();
+            OlayGunlugu.Bagla(Sistem);
+            YeniKayitlar.Bagla(Sistem, yeniBaslangic: true);
 
             // Karşılama ekranını gizle, ana ekranı aç
             PnlKarsilama.Visibility = Visibility.Collapsed;
@@ -93,6 +134,15 @@ public partial class MainWindow : Window
             MesajGoster($"Beklenmeyen hata: {ex.Message}", BilgiTuru.Hata);
             return false;
         }
+    }
+
+    private void TanimlarDegisti()
+    {
+        TakvimGorunumu.Bagla(Sistem);
+        TalepFormu.Bagla(Sistem);
+        KullaniciPaneli.Bagla(Sistem);
+        YeniKayitlar.Bagla(Sistem);
+        GostergeleriGuncelle();
     }
 
     private void GostergeleriGuncelle()
@@ -140,82 +190,16 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void BtnKomutCalistir_Click(object sender, RoutedEventArgs e)
-    {
-        if (string.IsNullOrEmpty(AktifDosyaYolu))
-        {
-            MesajGoster("Önce bir başlangıç dosyası yüklemelisiniz.", BilgiTuru.Uyari);
-            return;
-        }
-
-        var openFileDialog = new OpenFileDialog
-        {
-            Title = "Komut Dosyası Seç (.jsonl)",
-            Filter = "JSONL Komut Dosyaları (*.jsonl)|*.jsonl|Tüm Dosyalar (*.*)|*.*"
-        };
-
-        var initialDir = Path.GetDirectoryName(AktifDosyaYolu);
-        if (!string.IsNullOrEmpty(initialDir) && Directory.Exists(initialDir))
-        {
-            openFileDialog.InitialDirectory = initialDir;
-        }
-
-        if (openFileDialog.ShowDialog() == true)
-        {
-            try
-            {
-                var komutlar = await KomutDosyasiOkuyucu.OkuAsync(openFileDialog.FileName);
-                int basarili = 0;
-                int hatali = 0;
-
-                foreach (var komut in komutlar)
-                {
-                    var sonuc = Sistem.KomutCalistir(komut);
-                    if (sonuc.TryGetValue("durum", out var durum) && durum?.ToString() == "TAMAM")
-                    {
-                        basarili++;
-                    }
-                    else
-                    {
-                        hatali++;
-                    }
-                }
-
-                TakvimGorunumu.TakvimiYenile();
-                GostergeleriGuncelle();
-
-                MesajGoster(
-                    $"Komut dosyası çalıştırıldı: {Path.GetFileName(openFileDialog.FileName)} ({basarili} başarılı, {hatali} ret/hata)",
-                    hatali == 0 ? BilgiTuru.Basari : BilgiTuru.Bilgi);
-            }
-            catch (Exception ex)
-            {
-                MesajGoster($"Komut dosyası çalıştırılırken hata oluştu: {ex.Message}", BilgiTuru.Hata);
-            }
-        }
-    }
-
     private void BtnYenidenYukle_Click(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrEmpty(AktifDosyaYolu))
+        if (string.IsNullOrEmpty(AktifDosyaYolu) || !File.Exists(AktifDosyaYolu))
         {
             MesajGoster("Önce bir başlangıç dosyası seçmelisiniz.", BilgiTuru.Uyari);
             return;
         }
 
-        PnlAnaCalismaAlani.Visibility = Visibility.Collapsed;
-        PnlKarsilama.Visibility = Visibility.Visible;
-
-
-        // Rozetleri sıfırla
-        PnlOzetRozetler.Visibility = Visibility.Collapsed;
-        TxtOzetSaat.Text = "-";
-        TxtOzetKaynakSayisi.Text = "0 Kaynak";
-        TxtOzetKullaniciSayisi.Text = "0 Kullanıcı";
-        TxtSimuleSaatAlt.Text = "Simüle Saat: -";
-        TxtAltDurum.Text = "Hazır";
-        TxtAktifDosyaAdi.Text = "Seçilmedi";
-        TxtAktifDosyaAdi.ToolTip = null;
+        // Mevcut dosyayı baştan yükleyerek tüm durumu sıfırla
+        BaslangicDosyasiYukle(AktifDosyaYolu);
     }
 
     private void BtnKapatDurumMesaji_Click(object sender, RoutedEventArgs e)

@@ -91,11 +91,7 @@
                 <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
                     <ComboBox x:Name="CmbKaynakTuruFiltre" SelectionChanged="CmbKaynakTuruFiltre_SelectionChanged" Width="130" Margin="0,0,10,0"
                               materialDesign:HintAssist.Hint="Kaynak Türü" Style="{DynamicResource MaterialDesignFloatingHintComboBox}">
-                        <ComboBoxItem Content="Tümü" IsSelected="True"/>
-                        <ComboBoxItem Content="ODA"/>
-                        <ComboBoxItem Content="LAB"/>
-                        <ComboBoxItem Content="YAZICI"/>
-                        <ComboBoxItem Content="CIHAZ"/>
+                        <!-- Seçenekler başlangıç dosyasındaki kaynak türlerinden kodla doldurulur. -->
                     </ComboBox>
 
                     <TextBox x:Name="TxtKaynakAra" TextChanged="TxtKaynakAra_TextChanged" Width="140" materialDesign:HintAssist.Hint="Kaynak Ara..."
@@ -174,11 +170,11 @@
         <Grid Grid.Row="2" Margin="10,0,10,8">
             <Grid.ColumnDefinitions>
                 <!-- Sol / Orta: Zaman Çizelgesi ve Kaynak Satırları -->
-                <ColumnDefinition Width="*" MinWidth="600" />
+                <ColumnDefinition Width="*" MinWidth="760" />
                 <!-- Ayırıcı Sütun Çizgisi -->
                 <ColumnDefinition Width="6" />
                 <!-- Sağ: Seçili Öğe Detayı ve Hızlı Eylem Paneli -->
-                <ColumnDefinition Width="340" MinWidth="280" MaxWidth="440" />
+                <ColumnDefinition Width="320" MinWidth="260" MaxWidth="440" />
             </Grid.ColumnDefinitions>
 
             <!-- SOL / ORTA: TAKVİM GÖRÜNÜMÜ -->
@@ -301,7 +297,7 @@
                                             <StackPanel Grid.Column="1">
                                                 <TextBlock Text="KULLANICI" FontSize="10" FontWeight="SemiBold" Foreground="#64748B"/>
                                                 <TextBlock x:Name="TxtDetayKullanici" Text="Ayşe Kaya (u1 - OGRENCI)" FontWeight="Bold" FontSize="12.5" Foreground="#1E293B"/>
-                                                <TextBlock x:Name="TxtDetayKullaniciBakiye" Text="Bakiye: 84 TL • Güvenilirlik: 80%" FontSize="11" Foreground="#475569" Margin="0,2,0,0"/>
+                                                <TextBlock x:Name="TxtDetayKullaniciBakiye" Text="Bakiye: 84 KP • Güvenilirlik: 80%" FontSize="11" Foreground="#475569" Margin="0,2,0,0"/>
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -333,7 +329,7 @@
                                             <StackPanel Grid.Column="1">
                                                 <TextBlock Text="ÜCRET VE PAKET" FontSize="10" FontWeight="SemiBold" Foreground="#64748B"/>
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock x:Name="TxtDetayUcret" Text="36 TL" FontWeight="Bold" FontSize="13" Foreground="#2E7D32"/>
+                                                    <TextBlock x:Name="TxtDetayUcret" Text="36 KP" FontWeight="Bold" FontSize="13" Foreground="#2E7D32"/>
                                                     <TextBlock Text=" • " Foreground="#94A3B8"/>
                                                     <TextBlock x:Name="TxtDetayPaket" Text="Paket: p1" FontWeight="SemiBold" FontSize="12" Foreground="#475569"/>
                                                 </StackPanel>
@@ -456,10 +452,11 @@
 
                     <!-- Alt Bildirim Alanı (Geri Bildirim İlkesi) -->
                     <Border Grid.Row="2" x:Name="BrdPanelBildirim" Visibility="Collapsed" CornerRadius="6" Padding="8,6" Margin="0,8,0,0">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon x:Name="IcnPanelBildirim" Kind="CheckCircle" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock x:Name="TxtPanelBildirim" Text="İşlem tamamlandı" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                        </StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <materialDesign:PackIcon x:Name="IcnPanelBildirim" Kind="CheckCircle" Width="16" Height="16" VerticalAlignment="Top" Margin="0,2,6,0"/>
+                            <TextBlock x:Name="TxtPanelBildirim" Grid.Column="1" Text="İşlem tamamlandı" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </Grid>
                     </Border>
                 </Grid>
             </materialDesign:Card>

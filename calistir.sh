@@ -1,4 +1,4 @@
 #!/usr/bin/env sh
-set -eu
-script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-dotnet run --project "$script_dir/KampusKaynakRezervasyon.csproj" --no-launch-profile -- "$@"
+printf '%s\n' 'Bu proje WPF ve net8.0-windows hedefler; Linux/macOS üzerinde çalıştırılamaz.' >&2
+printf '%s\n' 'Masaüstü arayüzü için Windows üzerinde calistir.bat veya dotnet run kullanın.' >&2
+exit 1

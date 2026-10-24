@@ -55,25 +55,67 @@ public partial class KaynakTakvimiControl : UserControl
     private readonly Brush _fircaSaatCizgisi = new SolidColorBrush(Color.FromRgb(211, 47, 47));
 
     private bool _yuklendi;
+    private bool _filtreGuncelleniyor;
+    private const string TumuMetni = "Tümü";
 
     public KaynakTakvimiControl()
     {
         InitializeComponent();
+        _yuklendi = true;
         Loaded += (_, _) =>
         {
-            _yuklendi = true;
             TakvimiYenile();
         };
     }
 
-    public void Bagla(RezervasyonSistemi sistem)
+    /// <param name="yeniBaslangic">
+    /// Yeni başlangıç dosyası yüklendiğinde true: gün, seçim, filtre ve arama sıfırlanır.
+    /// Tanım eklendiğinde (yeni kaynak/kullanıcı) false: gün ve seçim korunur, yalnızca yenilenir.
+    /// </param>
+    public void Bagla(RezervasyonSistemi sistem, bool yeniBaslangic = false)
     {
+        _yuklendi = true;
         Sistem = sistem;
-        SecilenGun = sistem.SimuleSaat.Date;
-        DpTarihSecici.SelectedDate = SecilenGun;
-        SeciliOge = null;
+
+        _filtreGuncelleniyor = true;
+        if (yeniBaslangic)
+        {
+            TxtKaynakAra.Text = "";
+        }
+        KaynakTuruFiltreSecenekleriniDoldur(yeniBaslangic);
+        _filtreGuncelleniyor = false;
+
+        if (yeniBaslangic)
+        {
+            SecilenGun = sistem.SimuleSaat.Date;
+            DpTarihSecici.SelectedDate = SecilenGun;
+            SeciliOge = null;
+            PanelBildirimiGizle();
+        }
+
         SecimPaneliniGuncelle();
         TakvimiYenile();
+    }
+
+    /// <summary>Takvim dışındaki bir yerden (kullanıcı paneli, talep formu) durum değiştiğinde çağrılır.</summary>
+    public void DurumuYenile()
+    {
+        TakvimiYenile();
+        SecimPaneliniGuncelle();
+    }
+
+    // Kaynak türü filtresi başlangıç dosyasındaki türlerden gelir; kodda sabit tür adı yoktur.
+    private void KaynakTuruFiltreSecenekleriniDoldur(bool secimiSifirla)
+    {
+        var onceki = secimiSifirla ? null : CmbKaynakTuruFiltre.SelectedItem as string;
+        var secenekler = new List<string> { TumuMetni };
+        if (Sistem is not null)
+        {
+            secenekler.AddRange(Sistem.Veri.KaynakTurleri.Keys);
+        }
+
+        CmbKaynakTuruFiltre.ItemsSource = secenekler;
+        CmbKaynakTuruFiltre.SelectedItem = onceki is not null && secenekler.Contains(onceki) ? onceki : TumuMetni;
     }
 
     public void TakvimiYenile()
@@ -191,12 +233,12 @@ public partial class KaynakTakvimiControl : UserControl
         if (Sistem == null)
             return;
 
-        var secilenTur = (CmbKaynakTuruFiltre.SelectedItem as ComboBoxItem)?.Content?.ToString();
+        var secilenTur = CmbKaynakTuruFiltre.SelectedItem as string;
         var aramaMetni = TxtKaynakAra.Text?.Trim().ToLowerInvariant() ?? "";
 
         var filtrelenmisKaynaklar = Sistem.Veri.Kaynaklar.Where(k =>
         {
-            if (!string.IsNullOrEmpty(secilenTur) && secilenTur != "Tümü" && k.Tur != secilenTur)
+            if (!string.IsNullOrEmpty(secilenTur) && secilenTur != TumuMetni && k.Tur != secilenTur)
                 return false;
             if (!string.IsNullOrEmpty(aramaMetni))
             {
@@ -231,16 +273,20 @@ public partial class KaynakTakvimiControl : UserControl
         var gunBitis = SecilenGun.Date.AddHours(22);
 
         // 1. Bakım Pencereleri
-        foreach (var bakim in Sistem!.Veri.BakimPencereleri.Where(b => b.Kaynak == kaynak.Id))
+        foreach (var (bakim, bakimIndeksi) in Sistem!.Veri.BakimPencereleri
+                     .Where(b => b.Kaynak == kaynak.Id)
+                     .Select((bakim, indeks) => (bakim, indeks)))
         {
             if (bakim.Baslangic < gunBitis && bakim.Bitis > gunBaslangic)
             {
                 var gBaslangic = bakim.Baslangic < gunBaslangic ? gunBaslangic : bakim.Baslangic;
                 var gBitis = bakim.Bitis > gunBitis ? gunBitis : bakim.Bitis;
+                var ogeId = $"bakim-{kaynak.Id}-{bakim.Baslangic:yyyyMMddHHmm}-{bakim.Bitis:yyyyMMddHHmm}-{bakimIndeksi}";
+                var seciliMi = SeciliOge != null && SeciliOge.Id == ogeId && SeciliOge.Tur == TakvimOgeTuru.Bakim;
 
-                model.Ogeler.Add(new TakvimOgesi
+                var bakimOgesi = new TakvimOgesi
                 {
-                    Id = $"bakim-{bakim.Baslangic:HHmm}",
+                    Id = ogeId,
                     Tur = TakvimOgeTuru.Bakim,
                     KaynakId = kaynak.Id,
                     Baslangic = bakim.Baslangic,
@@ -256,8 +302,16 @@ public partial class KaynakTakvimiControl : UserControl
                     MetinRengi = _fircaBakimMetin,
                     VurguRengi = _fircaBakimKenar,
                     IkonTuru = PackIconKind.Wrench,
+                    IsSelected = seciliMi,
                     OrijinalBakim = bakim
-                });
+                };
+
+                if (seciliMi)
+                {
+                    SeciliOge = bakimOgesi;
+                }
+
+                model.Ogeler.Add(bakimOgesi);
             }
         }
 
@@ -273,6 +327,7 @@ public partial class KaynakTakvimiControl : UserControl
                 var bakiye = Sistem.Bakiyeler.GetValueOrDefault(rez.KullaniciId, kullanici?.Bakiye ?? 0);
                 var guvenilirlik = Sistem.Guvenilirlikler.GetValueOrDefault(rez.KullaniciId, kullanici?.Guvenilirlik ?? 100);
 
+                var rezSeciliMi = SeciliOge != null && SeciliOge.Id == rez.Id && SeciliOge.Tur == TakvimOgeTuru.Rezervasyon;
                 var oge = new TakvimOgesi
                 {
                     Id = rez.Id,
@@ -292,6 +347,7 @@ public partial class KaynakTakvimiControl : UserControl
                     PaketId = rez.PaketId,
                     Baslik = $"{rez.Id} • {kullanici?.Ad ?? rez.KullaniciId}",
                     AltBaslik = $"{rez.Baslangic:HH:mm}-{rez.Bitis:HH:mm} ({rez.Durum})",
+                    IsSelected = rezSeciliMi,
                     OrijinalRezervasyon = rez
                 };
 
@@ -343,6 +399,11 @@ public partial class KaynakTakvimiControl : UserControl
                         break;
                 }
 
+                if (rezSeciliMi)
+                {
+                    SeciliOge = oge;
+                }
+
                 model.Ogeler.Add(oge);
 
                 // 3. Hazırlık Süresi (Eğer kaynak türünün hazırlık süresi varsa ve rezervasyon onaylı/kullanımda/tamamlandı ise)
@@ -355,10 +416,12 @@ public partial class KaynakTakvimiControl : UserControl
                     {
                         var gHBaslangic = hazirlikBaslangic < gunBaslangic ? gunBaslangic : hazirlikBaslangic;
                         var gHBitis = hazirlikBitis > gunBitis ? gunBitis : hazirlikBitis;
+                        var hazirlikId = $"hazirlik-{rez.Id}";
+                        var hazirlikSeciliMi = SeciliOge != null && SeciliOge.Id == hazirlikId && SeciliOge.Tur == TakvimOgeTuru.Hazirlik;
 
-                        model.Ogeler.Add(new TakvimOgesi
+                        var hazirlikOgesi = new TakvimOgesi
                         {
-                            Id = $"hazirlik-{rez.Id}",
+                            Id = hazirlikId,
                             Tur = TakvimOgeTuru.Hazirlik,
                             KaynakId = kaynak.Id,
                             Baslangic = hazirlikBaslangic,
@@ -375,8 +438,16 @@ public partial class KaynakTakvimiControl : UserControl
                             MetinRengi = _fircaHazirlikMetin,
                             VurguRengi = _fircaHazirlikKenar,
                             KenarlikDeseni = [2, 2],
-                            IkonTuru = PackIconKind.ClockOutline
-                        });
+                            IkonTuru = PackIconKind.ClockOutline,
+                            IsSelected = hazirlikSeciliMi
+                        };
+
+                        if (hazirlikSeciliMi)
+                        {
+                            SeciliOge = hazirlikOgesi;
+                        }
+
+                        model.Ogeler.Add(hazirlikOgesi);
                     }
                 }
             }
@@ -624,9 +695,9 @@ public partial class KaynakTakvimiControl : UserControl
                     X2 = adimX,
                     Y2 = height,
                     Stroke = adim == 30
-                        ? new SolidColorBrush(Color.FromRgb(226, 232, 240))
-                        : new SolidColorBrush(Color.FromRgb(241, 245, 249)),
-                    StrokeThickness = adim == 30 ? 0.8 : 0.5,
+                        ? new SolidColorBrush(Color.FromRgb(148, 163, 184))
+                        : new SolidColorBrush(Color.FromRgb(203, 213, 225)),
+                    StrokeThickness = adim == 30 ? 1.2 : 0.9,
                     StrokeDashArray = adim == 30 ? new DoubleCollection { 2, 2 } : new DoubleCollection { 1, 2 }
                 };
                 canvas.Children.Add(adimLine);
@@ -833,7 +904,7 @@ public partial class KaynakTakvimiControl : UserControl
             sp.Children.Add(new TextBlock { Text = $"• Numara: {oge.Id}", FontSize = 11 });
             sp.Children.Add(new TextBlock { Text = $"• Kullanıcı: {oge.KullaniciAd} ({oge.KullaniciId} - {oge.KullaniciRol})", FontSize = 11 });
             sp.Children.Add(new TextBlock { Text = $"• Aralık: {oge.ZamanAraligiMetni}", FontSize = 11, FontWeight = FontWeights.SemiBold });
-            sp.Children.Add(new TextBlock { Text = $"• Ücret: {oge.Ucret} TL", FontSize = 11 });
+            sp.Children.Add(new TextBlock { Text = $"• Ücret: {oge.Ucret} KP", FontSize = 11 });
             sp.Children.Add(new TextBlock { Text = $"• Paket: {(string.IsNullOrEmpty(oge.PaketId) ? "Bağımsız (Yok)" : oge.PaketId)}", FontSize = 11 });
             sp.Children.Add(new TextBlock { Text = $"• Durum: {oge.Durum}", FontSize = 11, FontWeight = FontWeights.SemiBold });
         }
@@ -855,6 +926,11 @@ public partial class KaynakTakvimiControl : UserControl
 
     private void OgeSecildi(TakvimOgesi oge)
     {
+        if (SeciliOge is null || SeciliOge.Id != oge.Id || SeciliOge.Tur != oge.Tur)
+        {
+            PanelBildirimiGizle();
+        }
+
         SeciliOge = oge;
         SecimPaneliniGuncelle();
         TakvimiYenile(); // Seçim çerçevesini vurgulamak için
@@ -862,8 +938,7 @@ public partial class KaynakTakvimiControl : UserControl
 
     private void SecimPaneliniGuncelle()
     {
-        BrdPanelBildirim.Visibility = Visibility.Collapsed;
-
+        // Not: Eylem bildirimi burada gizlenmez; yalnızca seçim değiştiğinde (PanelBildirimiGizle) kaybolur.
         if (SeciliOge == null)
         {
             PnlRezervasyonDetayi.Visibility = Visibility.Collapsed;
@@ -885,10 +960,10 @@ public partial class KaynakTakvimiControl : UserControl
             TxtDetayDurumMetni.Text = SeciliOge.Durum;
             TxtDetayKaynak.Text = $"{Sistem?.Veri.Kaynaklar.FirstOrDefault(k => k.Id == SeciliOge.KaynakId)?.Ad ?? SeciliOge.KaynakId} ({SeciliOge.KaynakId})";
             TxtDetayKullanici.Text = $"{SeciliOge.KullaniciAd} ({SeciliOge.KullaniciId} - {SeciliOge.KullaniciRol})";
-            TxtDetayKullaniciBakiye.Text = $"Bakiye: {SeciliOge.KullaniciBakiye} TL • Güvenilirlik: {SeciliOge.KullaniciGuvenilirlik}%";
+            TxtDetayKullaniciBakiye.Text = $"Bakiye: {SeciliOge.KullaniciBakiye} KP • Güvenilirlik: {SeciliOge.KullaniciGuvenilirlik}%";
             TxtDetayZaman.Text = SeciliOge.ZamanAraligiMetni;
             TxtDetayTarih.Text = $"Tarih: {SeciliOge.Baslangic:dd.MM.yyyy}";
-            TxtDetayUcret.Text = $"{SeciliOge.Ucret} TL";
+            TxtDetayUcret.Text = $"{SeciliOge.Ucret} KP";
             TxtDetayPaket.Text = string.IsNullOrEmpty(SeciliOge.PaketId) ? "Paket: Bağımsız" : $"Paket: {SeciliOge.PaketId}";
 
             // Duruma göre stil
@@ -955,96 +1030,52 @@ public partial class KaynakTakvimiControl : UserControl
     // HIZLI İŞLEM BUTONLARI VE ETKİLEŞİM
     // =========================================================================
 
-    private void BtnDetayGirisYap_Click(object sender, RoutedEventArgs e)
+    public void SimuleGuneGit()
     {
-        if (Sistem == null || SeciliOge?.OrijinalRezervasyon == null)
-            return;
-
-        var eylem = RezervasyonEyleyici.Giris(Sistem.Rezervasyonlar.ToList(), SeciliOge.Id, Sistem.SimuleSaat);
-        if (eylem.HataKodu != null)
+        if (Sistem != null)
         {
-            PanelBildirimiGoster($"Giriş başarısız: {eylem.HataKodu}", false);
-        }
-        else
-        {
-            SeciliOge.OrijinalRezervasyon.Durum = "KULLANIMDA";
-            PanelBildirimiGoster($"✅ {SeciliOge.Id} için giriş yapıldı. Durum: KULLANIMDA", true);
-            BildirimGonderildi?.Invoke($"Giriş işlemi başarılı: {SeciliOge.Id}", true);
-            SistemGuncellendi?.Invoke();
-            SecimPaneliniGuncelle();
+            SecilenGun = Sistem.SimuleSaat.Date;
+            DpTarihSecici.SelectedDate = SecilenGun;
             TakvimiYenile();
         }
     }
 
-    private void BtnDetayCikisYap_Click(object sender, RoutedEventArgs e)
+    public void SecilenGunuAyarla(DateTime gun)
     {
-        if (Sistem == null || SeciliOge?.OrijinalRezervasyon == null)
-            return;
-
-        var sonrakiRezNo = Sistem.SonrakiRezervasyonNo;
-        var rezervasyonlar = Sistem.Rezervasyonlar.ToList();
-        var beklemeler = Sistem.Beklemeler.ToList();
-        var bakiyeler = new Dictionary<string, int>(Sistem.Bakiyeler);
-        var guvenilirlikler = new Dictionary<string, int>(Sistem.Guvenilirlikler);
-
-        var eylem = RezervasyonEyleyici.Cikis(
-            Sistem.Veri,
-            rezervasyonlar,
-            beklemeler,
-            bakiyeler,
-            guvenilirlikler,
-            SeciliOge.Id,
-            Sistem.SimuleSaat,
-            ref sonrakiRezNo);
-
-        if (eylem.HataKodu != null)
-        {
-            PanelBildirimiGoster($"Çıkış başarısız: {eylem.HataKodu}", false);
-        }
-        else
-        {
-            SeciliOge.OrijinalRezervasyon.Durum = "TAMAMLANDI";
-            PanelBildirimiGoster($"✅ {SeciliOge.Id} için çıkış yapıldı. Durum: TAMAMLANDI", true);
-            BildirimGonderildi?.Invoke($"Çıkış işlemi başarılı: {SeciliOge.Id}", true);
-            SistemGuncellendi?.Invoke();
-            SecimPaneliniGuncelle();
-            TakvimiYenile();
-        }
+        SecilenGun = gun.Date;
+        DpTarihSecici.SelectedDate = SecilenGun;
+        TakvimiYenile();
     }
 
-    private void BtnDetayIptalEt_Click(object sender, RoutedEventArgs e)
+    public void SeciliOgeyiAyarla(TakvimOgesi? oge)
     {
-        if (Sistem == null || SeciliOge?.OrijinalRezervasyon == null)
+        SeciliOge = oge;
+        SecimPaneliniGuncelle();
+        TakvimiYenile();
+    }
+
+    private void BtnDetayGirisYap_Click(object sender, RoutedEventArgs e) => EylemCalistir(RezervasyonEylemi.Giris);
+
+    private void BtnDetayCikisYap_Click(object sender, RoutedEventArgs e) => EylemCalistir(RezervasyonEylemi.Cikis);
+
+    private void BtnDetayIptalEt_Click(object sender, RoutedEventArgs e) => EylemCalistir(RezervasyonEylemi.Iptal);
+
+    private void EylemCalistir(RezervasyonEylemi eylem)
+    {
+        if (Sistem == null || SeciliOge == null)
             return;
 
-        var sonrakiRezNo = Sistem.SonrakiRezervasyonNo;
-        var rezervasyonlar = Sistem.Rezervasyonlar.ToList();
-        var beklemeler = Sistem.Beklemeler.ToList();
-        var bakiyeler = new Dictionary<string, int>(Sistem.Bakiyeler);
-        var guvenilirlikler = new Dictionary<string, int>(Sistem.Guvenilirlikler);
+        var sonuc = RezervasyonEylemleri.Calistir(Sistem, eylem, SeciliOge.Id);
 
-        var eylem = RezervasyonEyleyici.Iptal(
-            Sistem.Veri,
-            rezervasyonlar,
-            beklemeler,
-            bakiyeler,
-            guvenilirlikler,
-            SeciliOge.Id,
-            Sistem.SimuleSaat,
-            ref sonrakiRezNo);
+        // Sonuç (iade, bakiye, güvenilirlik, OTOMATIK_ATAMA…) eylemin yapıldığı panelde kalır.
+        PanelBildirimiGoster(sonuc.Mesaj, sonuc.Basarili);
+        BildirimGonderildi?.Invoke(sonuc.Mesaj, sonuc.Basarili);
 
-        if (eylem.HataKodu != null)
+        if (sonuc.Basarili)
         {
-            PanelBildirimiGoster($"İptal başarısız: {eylem.HataKodu}", false);
-        }
-        else
-        {
-            SeciliOge.OrijinalRezervasyon.Durum = "IPTAL";
-            PanelBildirimiGoster($"⚠️ {SeciliOge.Id} iptal edildi. {eylem.Iade} TL iade edildi.", true);
-            BildirimGonderildi?.Invoke($"İptal işlemi başarılı: {SeciliOge.Id} ({eylem.Iade} TL iade)", true);
             SistemGuncellendi?.Invoke();
-            SecimPaneliniGuncelle();
             TakvimiYenile();
+            SecimPaneliniGuncelle();
         }
     }
 
@@ -1064,17 +1095,26 @@ public partial class KaynakTakvimiControl : UserControl
             return;
 
         var yeniSaat = Sistem.SimuleSaat.AddMinutes(dakika);
-        var komut = new KomutSatiri(0, "saat", System.Text.Json.JsonDocument.Parse(
-            $"{{\"komut\":\"saat\",\"zaman\":\"{yeniSaat:yyyy-MM-ddTHH:mm}\"}}").RootElement);
+        var zamanMetni = yeniSaat.ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture);
+        using var belge = System.Text.Json.JsonDocument.Parse(System.Text.Json.JsonSerializer.Serialize(new { komut = "saat", zaman = zamanMetni }));
+        var komut = new KomutSatiri(0, "saat", belge.RootElement.Clone());
 
         var sonuc = Sistem.KomutCalistir(komut);
         if (sonuc.TryGetValue("durum", out var durum) && durum?.ToString() == "TAMAM")
         {
-            PanelBildirimiGoster($"⏱ Simüle saat ilerletildi: {yeniSaat:yyyy-MM-dd HH:mm}", true);
-            BildirimGonderildi?.Invoke($"Simüle saat ilerletildi: {yeniSaat:yyyy-MM-dd HH:mm}", true);
+            var mesaj = $"⏱ Simüle saat: {yeniSaat:yyyy-MM-dd HH:mm}";
+            var olayMetni = RezervasyonEylemleri.OlaylariMetneCevir(sonuc);
+            mesaj += string.IsNullOrWhiteSpace(olayMetni) ? " • Bu aralıkta olay oluşmadı." : $"\n{olayMetni}";
+            PanelBildirimiGoster(mesaj, true);
+            BildirimGonderildi?.Invoke(mesaj, true);
             SistemGuncellendi?.Invoke();
             TakvimiYenile();
         }
+    }
+
+    private void PanelBildirimiGizle()
+    {
+        BrdPanelBildirim.Visibility = Visibility.Collapsed;
     }
 
     private void PanelBildirimiGoster(string mesaj, bool basarili)
@@ -1090,6 +1130,14 @@ public partial class KaynakTakvimiControl : UserControl
             : new SolidColorBrush(Color.FromRgb(255, 235, 238));
 
         BrdPanelBildirim.Visibility = Visibility.Visible;
+    }
+
+    public void TalepSonucunuGoster(DateTime rezervasyonGunu, string mesaj)
+    {
+        SecilenGun = rezervasyonGunu.Date;
+        DpTarihSecici.SelectedDate = SecilenGun;
+        TakvimiYenile();
+        PanelBildirimiGoster(mesaj, basarili: true);
     }
 
     // Gezinme ve Filtreleme
@@ -1109,12 +1157,7 @@ public partial class KaynakTakvimiControl : UserControl
 
     private void BtnSimuleGuneGit_Click(object sender, RoutedEventArgs e)
     {
-        if (Sistem != null)
-        {
-            SecilenGun = Sistem.SimuleSaat.Date;
-            DpTarihSecici.SelectedDate = SecilenGun;
-            TakvimiYenile();
-        }
+        SimuleGuneGit();
     }
 
     private void DpTarihSecici_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
@@ -1128,13 +1171,13 @@ public partial class KaynakTakvimiControl : UserControl
 
     private void CmbKaynakTuruFiltre_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_yuklendi)
+        if (_yuklendi && !_filtreGuncelleniyor)
             TakvimiYenile();
     }
 
     private void TxtKaynakAra_TextChanged(object sender, TextChangedEventArgs e)
     {
-        if (_yuklendi)
+        if (_yuklendi && !_filtreGuncelleniyor)
             TakvimiYenile();
     }
 
@@ -1145,6 +1188,7 @@ public partial class KaynakTakvimiControl : UserControl
 
     private void BtnSecimiTemizle_Click(object sender, RoutedEventArgs e)
     {
+        PanelBildirimiGizle();
         SeciliOge = null;
         SecimPaneliniGuncelle();
         TakvimiYenile();
