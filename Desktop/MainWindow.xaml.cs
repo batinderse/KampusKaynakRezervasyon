@@ -198,8 +198,18 @@ public partial class MainWindow : Window
             return;
         }
 
-        // Mevcut dosyayı baştan yükleyerek tüm durumu sıfırla
-        BaslangicDosyasiYukle(AktifDosyaYolu);
+        PnlAnaCalismaAlani.Visibility = Visibility.Collapsed;
+        PnlKarsilama.Visibility = Visibility.Visible;
+
+
+        PnlOzetRozetler.Visibility = Visibility.Collapsed;
+        TxtOzetSaat.Text = "-";
+        TxtOzetKaynakSayisi.Text = "0 Kaynak";
+        TxtOzetKullaniciSayisi.Text = "0 Kullanıcı";
+        TxtSimuleSaatAlt.Text = "Simüle Saat: -";
+        TxtAltDurum.Text = "Hazır";
+        TxtAktifDosyaAdi.Text = "Seçilmedi";
+        TxtAktifDosyaAdi.ToolTip = null;
     }
 
     private void BtnKapatDurumMesaji_Click(object sender, RoutedEventArgs e)
